@@ -163,13 +163,24 @@ public:
 
             const auto numberColour = markerColour();
             const float sweep = rotaryEndAngle - rotaryStartAngle;
-            const float step = sweep / 9.0f;
-            const float numberStart = rotaryStartAngle - step * 0.5f;
+            const float halfSweep = sweep * 0.5f;
+
+            // The scale is read against the top of the knob, because the whole
+            // drawing turns with the value in HISE. The anchors are 1 at the
+            // minimum, 5 at the centre and 10 at the maximum, so the two halves
+            // use different gaps: five gaps from 10 down to 5, four from 5 down
+            // to 1. Equal gaps cannot hit all three and leave the ends short by
+            // half a step.
+            const float outerStep = halfSweep / 5.0f;
+            const float innerStep = halfSweep / 4.0f;
 
             for (int n = 0; n < 10; ++n)
             {
                 const int label = 10 - n;
-                const float a = numberStart + step * (float) n;
+                const float offset = (label >= 5)
+                    ? (float) (10 - label) * outerStep
+                    : halfSweep + (float) (5 - label) * innerStep;
+                const float a = rotaryStartAngle + offset;
                 const float topAngle = a + juce::MathConstants<float>::halfPi;
                 const float radius = (label == 10) ? R * 0.760f : numberR;
                 const auto p = centre.getPointOnCircumference (radius, topAngle);

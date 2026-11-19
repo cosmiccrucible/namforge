@@ -84,7 +84,9 @@ only, no baked assets.
   longitudinal white pointer stripe, set screw.
 - `FenderLookAndFeel` — numbered skirt; no VOLUME/TONE text and no pointer.
   Large full-height numbers run 10→1 left to right with 5 at top centre,
-  white on every finish except White and Cream, which use charcoal.
+  white on every finish except White and Cream, which use charcoal. The scale
+  is anchored for the top readout: 1 at the minimum, 5 at the centre, 10 at the
+  maximum, so the gaps above 5 are slightly tighter than those below.
 - `MarshallLookAndFeel` — fluted body and spun-metal cap; black pointer on
   silver/gold, white on brushed black.
 - `RectifierLookAndFeel` — skirtless brushed-metal body with a large dot

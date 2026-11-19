@@ -117,8 +117,12 @@ Five reference-derived models, all straight-on and palette-aware:
 
 The Fender model keeps the numbered scale but omits all text and the pointer;
 the numbers fill the skirt height, run 10→1 left to right, and centre **5** at
-the top. Marshall also supports the brushed-metal finishes. Rectifier uses the
-metal palette exclusively (silver, gold, brushed black); see
+the top. The scale is anchored so that the number under 12 o'clock reads the
+position when the body turns with the value (HISE): **1** at the minimum, **5**
+at the centre and **10** at the maximum. Equal gaps cannot do that and still line
+the end numbers up, so the five gaps from 10 to 5 are slightly tighter than the
+four from 5 to 1. Marshall also supports the brushed-metal finishes. Rectifier
+uses the metal palette exclusively (silver, gold, brushed black); see
 [rectifier-knob.md](rectifier-knob.md).
 
 ## Console knobs
