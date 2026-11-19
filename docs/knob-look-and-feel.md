@@ -125,6 +125,8 @@ four from 5 to 1. Marshall also supports the brushed-metal finishes. Rectifier
 uses the metal palette exclusively (silver, gold, brushed black); see
 [rectifier-knob.md](rectifier-knob.md).
 
+![Fender scale readout at 0, 0.25, 0.5, 0.75 and 1](fender-scale-check.png)
+
 ## Console knobs
 
 Three straight-on console-style models:
