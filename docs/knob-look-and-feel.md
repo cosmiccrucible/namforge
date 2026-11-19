@@ -154,12 +154,10 @@ SSL uses white pointer lines except on White and Cream, which switch to charcoal
 | Position | High-contrast dot on the skirt (Boss Skirted) or on the black top ring (Boss); white on dark plastic, charcoal on light plastic |
 | Disabled | Whole knob at 52% opacity |
 
-Boss Skirted supports two presentations:
-
-- `Style::topDown` (default) — axial view for a flat rack/plugin panel.
-- `Style::perspective` — three-quarter product-photo view.
-
-Boss is intended for the flat-panel case, so it always renders axially.
+Boss Skirted nests the fluted body inside the wide flange; Boss uses the fluted
+body itself as the outer diameter. Both render axially (flat rack/plugin panel
+view); the three-quarter presentation was removed in favour of one consistent
+axial set.
 
 ![Reference photograph and Boss Skirted at the same skirt diameter](knob-look-and-feel.png)
 
@@ -228,7 +226,6 @@ Neve-Basic has no metal part, so these settings do not apply to it.
 #include "Knobs/BossSkirtedLookAndFeel.h"   // or BossLookAndFeel.h / BossKnobs.h
 
 BossSkirtedLookAndFeel laf;
-laf.setStyle (BossKnobLookAndFeel::Style::topDown);
 slider.setLookAndFeel (&laf);
 ```
 

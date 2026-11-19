@@ -111,12 +111,16 @@ int main (int argc, char** argv)
         juce::String mode  = argc > 3 ? juce::String (argv[3]).toLowerCase()
                                       : juce::String();
 
-        // Backwards-compatible form: [output.png] [topdown|perspective]
+        // The third argument used to select topdown/perspective. The Boss
+        // models are axial only now, so it is accepted and ignored.
         if (model == "topdown" || model == "perspective")
         {
             mode = model;
             model = "boss-skirted";
         }
+
+        if (mode == "perspective")
+            std::printf ("perspective was removed; rendering the axial view\n");
 
         const bool isNeveBasic = (model == "neve-basic" || model == "neve");
         const bool isMarconi   = (model == "neve-marconi" || model == "marconi");
@@ -129,9 +133,6 @@ int main (int argc, char** argv)
         const bool isSSLCren   = (model == "ssl-crenulated" || model == "ssl-crenellated"
                                   || model == "ssl-cren");
         const bool isAPI       = (model == "api" || model == "api-500");
-
-        if (mode.isEmpty())
-            mode = "topdown";
 
         const juce::String finishName = argc > 4 ? juce::String (argv[4])
                                                  : juce::String();
@@ -240,10 +241,6 @@ int main (int argc, char** argv)
             auto boss = makeBossLookAndFeel (model == "boss"
                                                  ? BossModel::boss
                                                  : BossModel::bossSkirted);
-
-            boss->setStyle (mode == "perspective"
-                                ? BossKnobLookAndFeel::Style::perspective
-                                : BossKnobLookAndFeel::Style::topDown);
 
             if (finishName.isNotEmpty())
             {

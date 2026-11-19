@@ -76,10 +76,9 @@ top, and `NeveMarconiLookAndFeel` is the straight-on Marconi knob with a pointer
 bar and no clear skirt. The classic set adds `ChickenHeadLookAndFeel`,
 `DaviesLookAndFeel`, `FenderLookAndFeel` (numbers only), `MarshallLookAndFeel`
 and `RectifierLookAndFeel`; the console set is `SSLLookAndFeel`,
-`SSLCrenulatedLookAndFeel` and `APILookAndFeel`. Boss models default to
-`Style::topDown` for a flat
-panel; Boss Skirted also supports `Style::perspective`. The other models are
-axial only. Plastic colours use the modern/vintage palettes in
+`SSLCrenulatedLookAndFeel` and `APILookAndFeel`. Every model renders axially
+(flat rack-panel view) and is lit by one fixed 135/37 light; the three-quarter
+Boss presentation was removed. Plastic colours use the modern/vintage palettes in
 [KnobColours.h](Source/Knobs/KnobColours.h); Black is the default. The Boss and
 Marshall caps have their own brushed-metal finish: aluminium, gold or black.
 `RectifierLookAndFeel` is the exception: a skirtless metal body that uses the

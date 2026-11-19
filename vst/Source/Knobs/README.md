@@ -5,7 +5,7 @@ from the slider bounds.
 
 | Model | Class | Description |
 |---|---|---|
-| Boss Skirted | `BossSkirtedLookAndFeel` | Fluted body on a wide gloss-black skirt. Axial (`topDown`) or three-quarter (`perspective`) view. |
+| Boss Skirted | `BossSkirtedLookAndFeel` | Fluted body on a wide gloss-black skirt; the axial rack-panel view. |
 | Boss | `BossLookAndFeel` | The same body and spun-aluminium cap without the skirt. Axial view only. |
 | Neve-Basic | `NeveBasicLookAndFeel` | Tall straight-sided knob with twenty fine flutes, a raised rim, a recessed top and a radial pointer. Straight-on view. |
 | Neve-Marconi | `NeveMarconiLookAndFeel` | Dark Marconi cap with a recessed centre and a wide pointer bar. No clear skirt or outer base. Straight-on view. |
@@ -178,7 +178,6 @@ the model's documentation.
 #include "Knobs/BossSkirtedLookAndFeel.h"   // or BossLookAndFeel.h / BossKnobs.h
 
 BossSkirtedLookAndFeel laf;
-laf.setStyle (BossKnobLookAndFeel::Style::topDown);   // rack-panel view
 
 slider.setLookAndFeel (&laf);
 ```

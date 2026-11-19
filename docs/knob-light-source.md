@@ -17,6 +17,10 @@ Status: **implemented for the whole collection** in
   transform (Chicken-Head body and hub, Davies pointer bar, Neve-Marconi pointer
   bar) convert the light into their local frame with
   `light.unitDirectionInRotatedSpace (angle)`.
+- Hand-placed shading (Boss cap gloss, rim arcs, skirts) uses
+  `light.panelPoint()`, `light.panelRect()` and the arc shift, so it does not
+  rotate when a host rotates the drawing.
+- The three-quarter Boss presentation was removed; both Boss models are axial.
 - The VST template copy and the knob READMEs were synchronized.
 - `NamForgeKnobShot` accepts a comma-separated position list, so the light can
   be checked at angles that are not multiples of 45 deg.
@@ -187,19 +191,28 @@ inner->setLightPreRotation (angle - mid);
 ```
 
 `KnobLight` subtracts that angle from its screen azimuth, so the highlight lands
-on the panel direction after the transform. Contact shadows go through
-`light.panelPoint()` / `light.panelRect()` for the same reason; with a zero
-pre-rotation those return their arguments unchanged, so the VST output is
-identical (verified by a byte-identical render).
+on the panel direction after the transform. Everything else that is placed by
+hand rather than by the light uses the same compensation:
+
+- gradients: `light.panelPoint (centre, dx, dy)` for both ends;
+- translated ellipses and shadows: `light.panelRect (rect, dx, dy)`;
+- juce arcs: shifted back by the rotation, because arcs start at 12 o'clock.
+
+With a zero pre-rotation all of these return their arguments unchanged, so the
+VST output is identical (verified by a byte-identical render). Boss, whose cap
+gloss and rim arcs are hand-placed rather than derived, uses a local `grad()` /
+`arc()` pair built on those helpers.
 
 ![All models through the HISE rotating wrapper at 0 and 1](light-check-hise.png)
 
 That sheet is the engine copies drawn through `namforge::createLookAndFeel`, i.e.
-the designer path, at both extremes. Known limitation: fixed decorative arcs
-(gloss sweeps, boss sheen, the perspective Boss base offset) still turn with the
-drawing, and the two perspective Boss variants orbit the component centre because
-their geometry is not centred. Fixing that means moving the rotation into each
-renderer instead of the wrapper; the light does not depend on it.
+the designer path, at both extremes. The body texture (flutes, lobes, numbers) is
+what rotates; the light, the gloss and the shadows stay put.
+
+The three-quarter ("perspective") Boss presentation was removed with this change:
+it was a whole separate renderer, it orbited the component centre under the HISE
+wrapper because its geometry is off-centre, and one axial set is easier to keep
+consistent. `Boss`, `Boss Skirted` and the other ten models all render axially.
 
 The maintainer rebuilds HISE; this repository cannot. After the rebuild, set a
 `ScriptSlider` to any `knobModel` and check that the highlight sits upper-left in

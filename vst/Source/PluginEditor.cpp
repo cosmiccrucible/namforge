@@ -5,11 +5,9 @@ NamForgeKrakenDemoAudioProcessorEditor::NamForgeKrakenDemoAudioProcessorEditor (
     NamForgeKrakenDemoAudioProcessor& p)
     : juce::AudioProcessorEditor (&p), proc (p)
 {
-    // Boss, non-skirted, axial view for a flat rack/plugin panel. The skirted
-    // model is BossSkirtedLookAndFeel; set Style::perspective for the
-    // three-quarter view, or call knobLaf.setPlasticFinish (KnobFinish::modernBlue)
-    // to recolour the plastic.
-    knobLaf.setStyle (BossKnobLookAndFeel::Style::topDown);
+    // Boss, non-skirted and axial for a flat rack/plugin panel. The skirted
+    // model is BossSkirtedLookAndFeel; call
+    // knobLaf.setPlasticFinish (KnobFinish::modernBlue) to recolour the plastic.
     setLookAndFeel (&knobLaf);
 
     configureKnob (inputSlider,      inputLabel,      "INPUT");

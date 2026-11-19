@@ -169,8 +169,8 @@ readout**. Use the shared library in `Source/Knobs`:
   aluminium cap (the reference reconstruction).
 - `BossLookAndFeel` — the same body and cap without the skirt; the fluted body
   is the outer diameter and the dot sits on its black top ring.
-- Both default to `Style::topDown` (axial, rack-panel view). The skirted model
-  also supports `Style::perspective`.
+- Both render axially (flat rack-panel view); the perspective presentation was
+  removed.
 - **The demo and the scaffold use `BossLookAndFeel` (non-skirted) by default.**
   Use `BossSkirtedLookAndFeel` only when the wide skirt is wanted.
 - Plastic finishes come from `KnobColours.h`: modern (red, blue, green, purple,
