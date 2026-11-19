@@ -19,6 +19,27 @@ follows the same rule. Full specification:
 
 ![Pointer conformance](pointer-conformance.png)
 
+## Lighting
+
+All twelve models are lit by one fixed source: Photoshop convention, **135 deg
+azimuth / 37 deg altitude**, i.e. upper-left. The single description is
+`KnobLight` in [`KnobColours.h`](../vst/Source/Knobs/KnobColours.h); every
+diffuse, specular, face-gradient and rim term is derived from it, and no model
+carries its own light angle. Each model also accepts
+`setLightSourceDegrees (azimuth, altitude)` if a plugin has to match a lit
+background image.
+
+The light is fixed in panel space while the knob turns. Models whose body or
+pointer bar rotates (Chicken-Head, Davies, Neve-Marconi) pull the light into
+their local frame, so the highlight stays upper-left at every position instead
+of travelling around with the part.
+
+![Fixed light at 0.12, 0.27 and 0.41](light-check-rotating.png)
+
+Full specification and the migration notes:
+[knob-light-source.md](knob-light-source.md).
+
+
 > **Rectifier update (2026-11-18):** the Rectifier is now skirtless brushed
 > metal with a large dot indicator and a silver/gold/brushed-black metal palette.
 > See [rectifier-knob.md](rectifier-knob.md); the Rectifier entry below uses the

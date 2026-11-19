@@ -16,7 +16,7 @@
 
     Named models live in BossSkirtedLookAndFeel.h and BossLookAndFeel.h.
 */
-class BossKnobLookAndFeel : public juce::LookAndFeel_V4
+class BossKnobLookAndFeel : public KnobLookAndFeel
 {
 public:
     enum class Style
@@ -57,6 +57,7 @@ public:
     {
         metalColour = getKnobMetalColour (finish);
     }
+
 
     void drawRotarySlider (juce::Graphics& g,
                            int x, int y, int width, int height,
@@ -117,8 +118,10 @@ public:
             const float alpha = 0.030f - (float) i * 0.0035f;
 
             g.setColour (juce::Colours::black.withAlpha (juce::jmax (0.0f, alpha)));
-            g.fillEllipse (oval (baseCentre.translated (R * 0.015f * (float) i,
-                                                        R * 0.045f + grow * 0.35f),
+            const auto shadowCentre = light.panelPoint (baseCentre,
+                                                        R * 0.015f * (float) i,
+                                                        R * 0.045f + grow * 0.35f);
+            g.fillEllipse (oval (shadowCentre,
                                  R + grow, R * squash + grow * 0.55f));
         }
 
@@ -335,9 +338,9 @@ public:
                 const float yB1 = baseCentre.y + std::sin (ag1) * rB1 * squash;
 
                 const float crest = 0.5f + 0.5f * std::cos (8.0f * am);
-                const float diff  = juce::jmax (0.0f, std::cos (am - 2.45f));
-                const float spec  = std::pow (juce::jmax (0.0f, std::cos (am - 2.30f)), 9.0f);
-                const float sharp = std::pow (juce::jmax (0.0f, std::cos (am - 2.28f)), 60.0f);
+                const float diff  = lightKey (am);
+                const float spec  = lightSpec (am, 0.10f, 9.0f);
+                const float sharp = lightSpec (am, 0.08f, 60.0f);
 
                 auto shade = [&] (float base, float diffuseAmount,
                                   float specAmount, float sharpAmount)
@@ -398,8 +401,8 @@ public:
                 if (std::sin (a) < -0.15f)
                     continue;   // back-facing flutes are hidden by the body
 
-                const float light = juce::jmax (0.0f, std::cos (a - 2.52f));
-                const float lit   = light * light;
+                const float keyLit = lightKey (a);
+                const float lit    = keyLit * keyLit;
 
                 auto makeCrest = [&] (float aa, float spread)
                 {
@@ -442,7 +445,7 @@ public:
                 const float r0 = bodyBottomR * lobeScale (a0);
                 const float r1 = bodyBottomR * lobeScale (a1);
 
-                const float lit = juce::jmax (0.0f, std::cos (a0 - 2.40f));
+                const float lit = lightKey (a0);
                 const float alpha = 0.015f + 0.12f * lit * lit;
 
                 g.setColour (juce::Colours::white.withAlpha (alpha));
@@ -501,7 +504,7 @@ public:
                     const float a0 = juce::MathConstants<float>::twoPi * (float) i / (float) steps;
                     const float a1 = juce::MathConstants<float>::twoPi * (float) (i + 1) / (float) steps;
                     const float am = 0.5f * (a0 + a1);
-                    const float lit = juce::jmax (0.0f, std::cos (am - 2.65f));
+                    const float lit = lightKey (am);
                     const float alpha = 0.015f + 0.24f * lit * lit;
 
                     const float r0 = bodyTopR * lobeScale (a0);
@@ -718,7 +721,7 @@ public:
                 const float a1 = juce::MathConstants<float>::twoPi * (float) (i + 1) / (float) wedges;
                 const float am = 0.5f * (a0 + a1);
 
-                const float lit = juce::jmax (0.0f, std::cos (am + 2.10f));
+                const float lit = lightKey (am);
                 const float alpha = 0.004f + 0.040f * std::pow (lit, 3.0f);
 
                 juce::Path wedge;
@@ -741,7 +744,7 @@ public:
             {
                 const float a   = juce::MathConstants<float>::twoPi
                                 * (float) i / (float) spokes;
-                const float lit = juce::jmax (0.0f, std::cos (a + 2.25f));
+                const float lit = lightKey (a);
                 const float r0  = faceR * 0.055f;
                 const float r1  = faceR * (0.985f - 0.015f *
                                            (0.5f + 0.5f * std::sin ((float) i * 1.71f)));
@@ -920,8 +923,8 @@ private:
                 const float alpha = 0.028f - (float) i * 0.0032f;
 
                 g.setColour (juce::Colours::black.withAlpha (juce::jmax (0.0f, alpha)));
-                g.fillEllipse (circle (R + grow)
-                                   .translated (R * 0.018f, R * 0.045f + grow * 0.25f));
+                g.fillEllipse (light.panelRect (circle (R + grow),
+                                                R * 0.018f, R * 0.045f + grow * 0.25f));
             }
 
             {
@@ -1011,8 +1014,8 @@ private:
                 const float alpha = 0.045f - (float) i * 0.0075f;
 
                 g.setColour (juce::Colours::black.withAlpha (juce::jmax (0.0f, alpha)));
-                g.fillEllipse (circle (bodyR + grow)
-                                   .translated (R * 0.012f, R * 0.030f + grow * 0.20f));
+                g.fillEllipse (light.panelRect (circle (bodyR + grow),
+                                                R * 0.012f, R * 0.030f + grow * 0.20f));
             }
         }
 
@@ -1124,8 +1127,8 @@ private:
                 const float a1 = juce::MathConstants<float>::twoPi * (float) (i + 1) / (float) steps;
                 const float am = 0.5f * (a0 + a1);
 
-                const float upper = juce::jmax (0.0f, std::cos (am - 3.92f));
-                const float lower = juce::jmax (0.0f, std::cos (am - 2.42f));
+                const float upper = lightKey (am);
+                const float lower = lightKey (am + juce::MathConstants<float>::pi);
                 const float lit   = 0.72f * upper * upper + 0.55f * lower * lower;
                 const float alpha = 0.02f + (skirted ? 0.26f : 0.38f) * lit;
 
@@ -1257,7 +1260,7 @@ private:
                 const float a0 = juce::MathConstants<float>::twoPi * (float) i / (float) wedges;
                 const float a1 = juce::MathConstants<float>::twoPi * (float) (i + 1) / (float) wedges;
                 const float am = 0.5f * (a0 + a1);
-                const float lit = juce::jmax (0.0f, std::cos (am + 2.10f));
+                const float lit = lightKey (am);
 
                 juce::Path wedge;
                 wedge.startNewSubPath (centre.x, centre.y);
@@ -1276,7 +1279,7 @@ private:
             for (int i = 0; i < spokes; ++i)
             {
                 const float a   = juce::MathConstants<float>::twoPi * (float) i / (float) spokes;
-                const float lit = juce::jmax (0.0f, std::cos (a + 2.25f));
+                const float lit = lightKey (a);
                 const float r0  = faceR * 0.055f;
                 const float r1  = faceR * (0.985f - 0.015f *
                                            (0.5f + 0.5f * std::sin ((float) i * 1.71f)));
@@ -1440,6 +1443,17 @@ private:
                             * juce::jlimit (0.20f, 1.0f, 1.0f - 0.45f * value);
 
         return juce::Colour::fromHSV (plasticColour.getHue(), sat, value, 1.0f);
+    }
+
+    // The fixed key light: one source for every lit term in this renderer.
+    float lightKey (float screenAngle) const
+    {
+        return light.key (screenAngle);
+    }
+
+    float lightSpec (float screenAngle, float offset, float exponent) const
+    {
+        return light.spec (screenAngle, offset, exponent);
     }
 
     float lobeScaleStyle (float a) const

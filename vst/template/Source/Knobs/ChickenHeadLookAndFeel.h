@@ -7,7 +7,7 @@
 #include "KnobColours.h"
 
 /** Chicken-head pointer knob, drawn straight-on. */
-class ChickenHeadLookAndFeel : public juce::LookAndFeel_V4
+class ChickenHeadLookAndFeel : public KnobLookAndFeel
 {
 public:
     ChickenHeadLookAndFeel() = default;
@@ -15,6 +15,7 @@ public:
     void setPlasticColour (juce::Colour c) noexcept { plasticColour = c; }
     juce::Colour getPlasticColour() const noexcept  { return plasticColour; }
     void setPlasticFinish (KnobFinish f) noexcept   { plasticColour = getKnobFinishColour (f); }
+
 
     void drawRotarySlider (juce::Graphics& g,
                            int x, int y, int width, int height,
@@ -76,6 +77,11 @@ public:
             }
         }
 
+        // The body rotates with the control, so the light has to be brought
+        // into the body's local frame. Without this the broad highlight travels
+        // around with the knob instead of staying upper-left.
+        const auto localLight = light.unitDirectionInRotatedSpace (angle);
+
         {
             juce::Graphics::ScopedSaveState rotated (g);
             g.addTransform (juce::AffineTransform::rotation (angle)
@@ -84,9 +90,11 @@ public:
             const auto body = makeBody (0.0f);
 
             juce::ColourGradient fill (plasticLit (0.16f),
-                                       -R * 0.50f, -R * 0.45f,
+                                       localLight.x * R * 0.76f,
+                                       localLight.y * R * 0.76f,
                                        plasticDark (0.78f),
-                                       R * 0.58f, R * 0.62f,
+                                       -localLight.x * R * 0.76f,
+                                       -localLight.y * R * 0.76f,
                                        false);
             fill.addColour (0.55, plasticColour);
             g.setGradientFill (fill);
@@ -102,9 +110,11 @@ public:
             g.reduceClipRegion (clipPath, {});
 
             juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.15f * glossScale()),
-                                        -R * 0.55f, -R * 0.35f,
+                                        localLight.x * R * 0.62f,
+                                        localLight.y * R * 0.62f,
                                         juce::Colours::transparentWhite,
-                                        R * 0.10f, R * 0.12f,
+                                        -localLight.x * R * 0.22f,
+                                        -localLight.y * R * 0.22f,
                                         false);
             g.setGradientFill (gloss);
             g.fillPath (body);
@@ -123,9 +133,11 @@ public:
             g.fillEllipse (hub.translated (0.0f, R * 0.018f));
 
             juce::ColourGradient hubFill (plasticLit (0.10f),
-                                          -R * 0.20f, -R * 0.25f,
+                                          localLight.x * R * 0.27f,
+                                          localLight.y * R * 0.27f,
                                           plasticDark (0.60f),
-                                          R * 0.18f, R * 0.25f,
+                                          -localLight.x * R * 0.27f,
+                                          -localLight.y * R * 0.27f,
                                           false);
             hubFill.addColour (0.55, plasticColour);
             g.setGradientFill (hubFill);

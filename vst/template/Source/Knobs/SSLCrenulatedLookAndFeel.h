@@ -11,7 +11,7 @@
     sections separated by narrow recessed indents, plus the coloured insert
     and white pointer of the standard SSL model.
 */
-class SSLCrenulatedLookAndFeel : public juce::LookAndFeel_V4
+class SSLCrenulatedLookAndFeel : public KnobLookAndFeel
 {
 public:
     SSLCrenulatedLookAndFeel() = default;
@@ -29,6 +29,7 @@ public:
         plasticColour = getKnobFinishColour (f);
         darkMarkers = isKnobPointerLightColour (plasticColour);
     }
+
 
     void drawRotarySlider (juce::Graphics& g,
                            int x, int y, int width, int height,
@@ -59,6 +60,8 @@ public:
         constexpr float largeArc = step - indentArc;
 
         const float indentR = R * 0.940f;
+
+        const auto panelLight = light.unitDirection();
 
         auto circle = [&centre] (float r)
         {
@@ -106,7 +109,8 @@ public:
 
             g.setColour (juce::Colours::black.withAlpha (juce::jmax (0.0f, alpha)));
             auto shadow = makeCrenellated (R + grow, indentR + grow);
-            shadow.applyTransform (juce::AffineTransform::translation (R * 0.016f, R * 0.038f));
+            const auto offset = light.panelOffset (R * 0.016f, R * 0.038f);
+            shadow.applyTransform (juce::AffineTransform::translation (offset.x, offset.y));
             g.fillPath (shadow);
         }
 
@@ -114,11 +118,11 @@ public:
 
         {
             juce::ColourGradient fill (juce::Colour (0xffdeddd7),
-                                       centre.x - R * 0.44f,
-                                       centre.y - R * 0.46f,
+                                       centre.x + panelLight.x * R * 0.62f,
+                                       centre.y + panelLight.y * R * 0.62f,
                                        juce::Colour (0xff777671),
-                                       centre.x + R * 0.42f,
-                                       centre.y + R * 0.74f,
+                                       centre.x - panelLight.x * R * 0.62f,
+                                       centre.y - panelLight.y * R * 0.62f,
                                        false);
             fill.addColour (0.46, juce::Colour (0xffb9b8b2));
             g.setGradientFill (fill);
@@ -132,11 +136,11 @@ public:
             g.reduceClipRegion (clipPath, {});
 
             juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.16f),
-                                        centre.x - R * 0.62f,
-                                        centre.y - R * 0.58f,
+                                        centre.x + panelLight.x * R * 0.68f,
+                                        centre.y + panelLight.y * R * 0.68f,
                                         juce::Colours::transparentWhite,
-                                        centre.x + R * 0.08f,
-                                        centre.y + R * 0.18f,
+                                        centre.x - panelLight.x * R * 0.16f,
+                                        centre.y - panelLight.y * R * 0.16f,
                                         false);
             g.setGradientFill (gloss);
             g.fillPath (body);
@@ -152,7 +156,7 @@ public:
                 const float a0 = (float) t * step;
                 const float aBig = a0 + largeArc;
                 const float aEnd = a0 + step;
-                const float lit = juce::jmax (0.0f, std::cos (a0 + step * 0.35f - 2.35f));
+                const float lit = light.key (a0 + step * 0.35f);
 
                 // Large raised section.
                 juce::Path large;
@@ -218,11 +222,11 @@ public:
         // Coloured insert.
         {
             juce::ColourGradient insert (plasticLit (0.10f),
-                                         centre.x - capR * 0.55f,
-                                         centre.y - capR * 0.55f,
+                                         centre.x + panelLight.x * capR * 0.62f,
+                                         centre.y + panelLight.y * capR * 0.62f,
                                          plasticDark (0.38f),
-                                         centre.x + capR * 0.42f,
-                                         centre.y + capR * 0.62f,
+                                         centre.x - panelLight.x * capR * 0.56f,
+                                         centre.y - panelLight.y * capR * 0.56f,
                                          false);
             insert.addColour (0.55, plasticColour);
             g.setGradientFill (insert);
@@ -234,10 +238,12 @@ public:
 
         {
             juce::Path highlight;
+            const float arcCentre = KnobLight::toArcAngle (light.screenAzimuthRadians());
+            const float halfSpan  = juce::MathConstants<float>::pi * 0.30f;
             highlight.addCentredArc (centre.x, centre.y, capR * 0.98f, capR * 0.98f,
                                      0.0f,
-                                     juce::MathConstants<float>::pi * 0.86f,
-                                     juce::MathConstants<float>::pi * 1.46f,
+                                     arcCentre - halfSpan,
+                                     arcCentre + halfSpan,
                                      true);
             g.setColour (juce::Colours::white.withAlpha (0.14f));
             g.strokePath (highlight, juce::PathStrokeType (juce::jmax (0.7f, R * 0.008f)));

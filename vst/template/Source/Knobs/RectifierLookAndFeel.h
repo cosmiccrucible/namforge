@@ -13,7 +13,7 @@
     (aluminium/silver, gold, brushed black), and a large tapered pointer runs
     from the hub to the rim so the knob position is unambiguous.
 */
-class RectifierLookAndFeel : public juce::LookAndFeel_V4
+class RectifierLookAndFeel : public KnobLookAndFeel
 {
 public:
     RectifierLookAndFeel() = default;
@@ -28,6 +28,7 @@ public:
     }
 
     KnobMetalFinish getMetalFinish() const noexcept { return metalFinish; }
+
 
     void drawRotarySlider (juce::Graphics& g,
                            int x, int y, int width, int height,
@@ -52,6 +53,8 @@ public:
         const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
+        const auto panelLight = light.unitDirection();
+
         auto circle = [&centre] (float r)
         {
             return juce::Rectangle<float> (centre.x - r, centre.y - r,
@@ -65,17 +68,17 @@ public:
             const float alpha = 0.030f - (float) i * 0.0045f;
 
             g.setColour (juce::Colours::black.withAlpha (juce::jmax (0.0f, alpha)));
-            g.fillEllipse (circle (R + grow).translated (R * 0.012f, R * 0.030f));
+            g.fillEllipse (light.panelRect (circle (R + grow), R * 0.012f, R * 0.030f));
         }
 
         // Machined outer bevel.
         {
             juce::ColourGradient bevel (metalLight (0.62f),
-                                        centre.x - R * 0.62f,
-                                        centre.y - R * 0.66f,
+                                        centre.x + panelLight.x * R * 0.66f,
+                                        centre.y + panelLight.y * R * 0.66f,
                                         metalDark (0.72f),
-                                        centre.x + R * 0.58f,
-                                        centre.y + R * 0.72f,
+                                        centre.x - panelLight.x * R * 0.66f,
+                                        centre.y - panelLight.y * R * 0.66f,
                                         false);
             bevel.addColour (0.45, metalColour);
             g.setGradientFill (bevel);
@@ -85,11 +88,11 @@ public:
         // Main metal body.
         {
             juce::ColourGradient body (metalLight (0.42f),
-                                       centre.x - R * 0.48f,
-                                       centre.y - R * 0.55f,
+                                       centre.x + panelLight.x * R * 0.60f,
+                                       centre.y + panelLight.y * R * 0.60f,
                                        metalDark (0.58f),
-                                       centre.x + R * 0.55f,
-                                       centre.y + R * 0.66f,
+                                       centre.x - panelLight.x * R * 0.60f,
+                                       centre.y - panelLight.y * R * 0.60f,
                                        false);
             body.addColour (0.26, metalLight (0.18f));
             body.addColour (0.55, metalColour);
@@ -119,7 +122,7 @@ public:
             {
                 const float a = juce::MathConstants<float>::twoPi
                               * (float) i / 120.0f;
-                const float lit = juce::jmax (0.0f, std::cos (a + 2.25f));
+                const float lit = light.key (a);
                 g.setColour (juce::Colours::white.withAlpha (
                     0.008f + 0.034f * std::pow (lit, 4.0f)));
                 g.drawLine (centre.x + std::cos (a) * R * 0.05f,
@@ -133,11 +136,11 @@ public:
         // Raised top face, slightly brighter than the body.
         {
             juce::ColourGradient top (metalLight (0.48f),
-                                      centre.x - topR * 0.50f,
-                                      centre.y - topR * 0.58f,
+                                      centre.x + panelLight.x * topR * 0.62f,
+                                      centre.y + panelLight.y * topR * 0.62f,
                                       metalDark (0.44f),
-                                      centre.x + topR * 0.54f,
-                                      centre.y + topR * 0.62f,
+                                      centre.x - panelLight.x * topR * 0.62f,
+                                      centre.y - panelLight.y * topR * 0.62f,
                                       false);
             top.addColour (0.28, metalLight (0.22f));
             top.addColour (0.62, metalColour);
@@ -175,6 +178,7 @@ private:
         const float indicatorAngle = angle + juce::MathConstants<float>::halfPi;
         const auto dotCentre = centre.getPointOnCircumference (R * 0.70f, indicatorAngle);
         const float dotR = juce::jmax (7.0f, R * 0.095f);
+        const auto panelLight = light.unitDirection();
 
         const bool lightMetal = metalColour.getPerceivedBrightness() > 0.52f;
         const auto pointerColour = lightMetal
@@ -195,23 +199,23 @@ private:
                            .withCentre (dotCentre));
 
         juce::ColourGradient dot (pointerColour.interpolatedWith (juce::Colours::white, 0.10f),
-                                  dotCentre.x - dotR * 0.35f,
-                                  dotCentre.y - dotR * 0.42f,
+                                  dotCentre.x + panelLight.x * dotR * 0.42f,
+                                  dotCentre.y + panelLight.y * dotR * 0.42f,
                                   pointerColour.interpolatedWith (juce::Colours::black, 0.18f),
-                                  dotCentre.x + dotR * 0.35f,
-                                  dotCentre.y + dotR * 0.50f,
+                                  dotCentre.x - panelLight.x * dotR * 0.44f,
+                                  dotCentre.y - panelLight.y * dotR * 0.44f,
                                   true);
         g.setGradientFill (dot);
         g.fillEllipse (juce::Rectangle<float> (dotR * 2.0f, dotR * 2.0f)
                            .withCentre (dotCentre));
 
-        // Small specular highlight.
+        // Small specular highlight on the lit side of the dot.
         g.setColour (lightMetal
                          ? juce::Colours::white.withAlpha (0.55f)
                          : juce::Colours::black.withAlpha (0.30f));
         g.fillEllipse (juce::Rectangle<float> (dotR * 0.55f, dotR * 0.45f)
-                           .withCentre (dotCentre.translated (-dotR * 0.24f,
-                                                              -dotR * 0.26f)));
+                           .withCentre (dotCentre.translated (panelLight.x * dotR * 0.26f,
+                                                              panelLight.y * dotR * 0.26f)));
     }
 
     KnobMetalFinish metalFinish { KnobMetalFinish::aluminium };

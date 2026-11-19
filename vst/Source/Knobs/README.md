@@ -22,6 +22,30 @@ The two Boss models derive from `BossKnobLookAndFeel`, which owns the shared
 renderer. A model only chooses the `skirted` flag; shading, fluting, cap
 brushing and the position dot stay consistent by construction.
 
+## Lighting
+
+Every model in the collection is lit by one fixed source, `KnobLight` in
+`KnobColours.h`: **Photoshop 135 deg azimuth / 37 deg altitude**, which is
+upper-left. Photoshop angles use 0 deg = right and 90 deg = up, and the helper
+converts to screen space (y down) internally.
+
+- Diffuse, specular, gradient and rim terms all derive from `light.key()`,
+  `light.spec()`, `light.litPoint()`/`shadedPoint()` and `KnobLight::toArcAngle()`.
+- Nothing derives a light angle from a knob position.
+- A part that rotates with the control (the Chicken-Head body, the Davies and
+  Neve-Marconi pointer bars) asks for `light.unitDirectionInRotatedSpace (angle)`,
+  so the highlight stays upper-left while the part turns.
+- Every model exposes `setLightSourceDegrees (azimuth, altitude)` if a plugin
+  needs to match a lit background image.
+- A host that rotates the finished drawing (HISE's rotating slider wrapper)
+  calls `setLightPreRotation (angle)`; the light and the contact shadows
+  (`light.panelPoint()`, `light.panelRect()`) then stay put on the panel.
+
+Do not add a new hardcoded `cos (a - 2.35f)` style constant; add the term from
+`KnobLight` instead, or the highlight will drift with the body and disagree with
+the rest of the collection.
+
+
 ## Neve-Basic
 
 `NeveBasicLookAndFeel` is intentionally axial only: the straight-on view shows
@@ -175,7 +199,9 @@ before the sliders, and call `setLookAndFeel (nullptr)` in the editor destructor
 
 ## Preview
 
-`NamForgeKnobShot` renders min / centre / max at 560 px:
+`NamForgeKnobShot` renders min / centre / max at 560 px. Pass a comma-separated
+position list as the last argument to check the light at angles that are not
+multiples of 45 deg:
 
 ```powershell
 & build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\boss.png' boss topdown black aluminium
@@ -187,6 +213,9 @@ before the sliders, and call `setLookAndFeel (nullptr)` in the editor destructor
 & build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\ssl.png' ssl topdown modern-blue
 & build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\ssl-cren.png' ssl-crenulated topdown modern-blue
 & build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\api.png' api topdown black
+
+# Light check: the highlight must stay upper-left at every position.
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\light-check.png' chicken-head topdown modern-red none '0.12,0.27,0.41'
 ```
 
 ## Add a model

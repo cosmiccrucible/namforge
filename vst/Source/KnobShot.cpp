@@ -1,5 +1,8 @@
 // Renders the Nam Forge knob collection at large size, without a DAW.
 // Usage: NamForgeKnobShot.exe [output.png] [model] [topdown] [finish] [metal]
+//                              [comma-separated positions, e.g. 0.12,0.27,0.41]
+// The positions default to 0, 0.5 and 1. Use non-45-degree positions to check
+// that the fixed light does not rotate with the body.
 
 #include "Knobs/Knobs.h"
 
@@ -8,6 +11,7 @@
 #include <array>
 #include <cstdio>
 #include <memory>
+#include <vector>
 
 namespace
 {
@@ -72,7 +76,30 @@ int main (int argc, char** argv)
     const int gap      = 24;
     const int margin   = 28;
 
-    juce::Image image (juce::Image::ARGB, knobSize * 3 + gap * 2 + margin * 2,
+    // Positions to render. A list may be supplied as the last argument so the
+    // fixed light can be checked at angles that are not multiples of 45 degrees.
+    std::vector<float> values { 0.0f, 0.5f, 1.0f };
+
+    if (argc > 6)
+    {
+        values.clear();
+
+        for (const auto& token : juce::StringArray::fromTokens (argv[6], ",", ""))
+        {
+            const float v = token.getFloatValue();
+
+            if (v >= 0.0f && v <= 1.0f)
+                values.push_back (v);
+        }
+
+        if (values.empty())
+            values = { 0.0f, 0.5f, 1.0f };
+    }
+
+    const int cells = (int) values.size();
+
+    juce::Image image (juce::Image::ARGB,
+                       knobSize * cells + gap * (cells - 1) + margin * 2,
                        knobSize + margin * 2, true);
 
     {
@@ -241,12 +268,11 @@ int main (int argc, char** argv)
             laf = std::move (boss);
         }
 
-        const std::array<float, 3> values { 0.0f, 0.5f, 1.0f };
-        for (int i = 0; i < (int) values.size(); ++i)
+        for (int i = 0; i < cells; ++i)
         {
             const juce::Rectangle<int> cell (margin + i * (knobSize + gap), margin,
                                              knobSize, knobSize);
-            renderKnob (g, cell, values[(size_t) i], *laf, i == 1);
+            renderKnob (g, cell, values[(size_t) i], *laf, i % 2 == 1);
         }
     }
 

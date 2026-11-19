@@ -7,7 +7,7 @@
 #include "KnobColours.h"
 
 /** API 500-style knob: black four-lobed body with a coloured insert and a Boss-style position dot. */
-class APILookAndFeel : public juce::LookAndFeel_V4
+class APILookAndFeel : public KnobLookAndFeel
 {
 public:
     APILookAndFeel() = default;
@@ -20,6 +20,7 @@ public:
     {
         plasticColour = getKnobFinishColour (f);
     }
+
 
     void drawRotarySlider (juce::Graphics& g,
                            int x, int y, int width, int height,
@@ -43,6 +44,8 @@ public:
         const float capR = R * 0.685f;
         const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+
+        const auto panelLight = light.unitDirection();
 
         auto circle = [&centre] (float r)
         {
@@ -89,11 +92,11 @@ public:
 
         {
             juce::ColourGradient fill (juce::Colour (0xff4a4a4a),
-                                       centre.x - R * 0.44f,
-                                       centre.y - R * 0.46f,
+                                       centre.x + panelLight.x * R * 0.62f,
+                                       centre.y + panelLight.y * R * 0.62f,
                                        juce::Colour (0xff030303),
-                                       centre.x + R * 0.42f,
-                                       centre.y + R * 0.74f,
+                                       centre.x - panelLight.x * R * 0.60f,
+                                       centre.y - panelLight.y * R * 0.60f,
                                        false);
             fill.addColour (0.44, juce::Colour (0xff1a1a1a));
             g.setGradientFill (fill);
@@ -107,17 +110,18 @@ public:
             g.reduceClipRegion (clipPath, {});
 
             juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.18f),
-                                        centre.x - R * 0.62f,
-                                        centre.y - R * 0.58f,
+                                        centre.x + panelLight.x * R * 0.68f,
+                                        centre.y + panelLight.y * R * 0.68f,
                                         juce::Colours::transparentWhite,
-                                        centre.x + R * 0.10f,
-                                        centre.y + R * 0.18f,
+                                        centre.x - panelLight.x * R * 0.16f,
+                                        centre.y - panelLight.y * R * 0.16f,
                                         false);
             g.setGradientFill (gloss);
             g.fillPath (body);
         }
 
-        // Broad highlight on each of the four lobes.
+        // Broad highlight on each of the four lobes, brightest on the one that
+        // faces the fixed light.
         {
             for (int i = 0; i < 4; ++i)
             {
@@ -125,8 +129,8 @@ public:
                 const auto p0 = centre.getPointOnCircumference (R * 0.80f, a);
                 const auto p1 = centre.getPointOnCircumference (R * 1.045f, a);
 
-                const float lit = juce::jmax (0.0f, std::cos (a - 2.35f));
-                g.setColour (juce::Colours::white.withAlpha (0.04f + 0.22f * lit));
+                const float lit = light.key (a);
+                g.setColour (juce::Colours::white.withAlpha (0.04f + 0.26f * lit));
                 g.drawLine ({ p0, p1 }, juce::jmax (1.0f, R * 0.018f));
             }
         }
@@ -140,11 +144,11 @@ public:
 
         {
             juce::ColourGradient insert (plasticLit (0.10f),
-                                         centre.x - capR * 0.55f,
-                                         centre.y - capR * 0.55f,
+                                         centre.x + panelLight.x * capR * 0.62f,
+                                         centre.y + panelLight.y * capR * 0.62f,
                                          plasticDark (0.42f),
-                                         centre.x + capR * 0.42f,
-                                         centre.y + capR * 0.62f,
+                                         centre.x - panelLight.x * capR * 0.56f,
+                                         centre.y - panelLight.y * capR * 0.56f,
                                          false);
             insert.addColour (0.55, plasticColour);
             g.setGradientFill (insert);
@@ -156,10 +160,12 @@ public:
 
         {
             juce::Path highlight;
+            const float arcCentre = KnobLight::toArcAngle (light.screenAzimuthRadians());
+            const float halfSpan  = juce::MathConstants<float>::pi * 0.30f;
             highlight.addCentredArc (centre.x, centre.y, capR * 0.98f, capR * 0.98f,
                                      0.0f,
-                                     juce::MathConstants<float>::pi * 0.88f,
-                                     juce::MathConstants<float>::pi * 1.48f,
+                                     arcCentre - halfSpan,
+                                     arcCentre + halfSpan,
                                      true);
             g.setColour (juce::Colours::white.withAlpha (0.12f));
             g.strokePath (highlight, juce::PathStrokeType (juce::jmax (0.7f, R * 0.008f)));
@@ -180,11 +186,11 @@ public:
 
             const auto indicator = getKnobIndicatorColour (juce::Colour (0xff0b0b0b));
             juce::ColourGradient dot (indicator.interpolatedWith (juce::Colours::white, 0.10f),
-                                      dotCentre.x - dotRadius * 0.35f,
-                                      dotCentre.y - dotRadius * 0.42f,
+                                      dotCentre.x + panelLight.x * dotRadius * 0.42f,
+                                      dotCentre.y + panelLight.y * dotRadius * 0.42f,
                                       indicator.darker (0.12f),
-                                      dotCentre.x + dotRadius * 0.35f,
-                                      dotCentre.y + dotRadius * 0.50f,
+                                      dotCentre.x - panelLight.x * dotRadius * 0.44f,
+                                      dotCentre.y - panelLight.y * dotRadius * 0.44f,
                                       true);
             g.setGradientFill (dot);
             g.fillEllipse (juce::Rectangle<float> (dotRadius * 2.0f,
@@ -195,8 +201,8 @@ public:
                 indicator.getPerceivedBrightness() > 0.55f ? 0.18f : 0.72f));
             g.fillEllipse (juce::Rectangle<float> (dotRadius * 0.66f,
                                                    dotRadius * 0.50f)
-                               .withCentre (dotCentre.translated (-dotRadius * 0.25f,
-                                                                  -dotRadius * 0.28f)));
+                               .withCentre (dotCentre.translated (panelLight.x * dotRadius * 0.28f,
+                                                                  panelLight.y * dotRadius * 0.28f)));
         }
     }
 

@@ -14,7 +14,7 @@
     leaving two wings; the white index inlay sits on one wing. There is no clear
     skirt, outer body disc or base — the bar wings are the widest part.
 */
-class NeveMarconiLookAndFeel : public juce::LookAndFeel_V4
+class NeveMarconiLookAndFeel : public KnobLookAndFeel
 {
 public:
     NeveMarconiLookAndFeel() = default;
@@ -26,6 +26,7 @@ public:
     {
         plasticColour = getKnobFinishColour (finish);
     }
+
 
     void drawRotarySlider (juce::Graphics& g,
                            int x, int y, int width, int height,
@@ -51,6 +52,11 @@ public:
         const float barHalfWidth = R * 0.220f;
         const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+
+        // Fixed light, plus the same light in the pointer bar's rotating frame.
+        const auto panelLight = light.unitDirection();
+        const auto barLight   = light.unitDirectionInRotatedSpace (angle);
+        const float lightScreenAngle = light.screenAzimuthRadians();
 
         auto circle = [&centre] (float r)
         {
@@ -92,9 +98,11 @@ public:
 
             {
                 juce::ColourGradient barFill (plasticLit (0.11f),
-                                              centre.x, centre.y - barHalfWidth,
+                                              centre.x + barLight.x * barHalfWidth * 1.05f,
+                                              centre.y + barLight.y * barHalfWidth * 1.05f,
                                               plasticDark (0.66f),
-                                              centre.x, centre.y + barHalfWidth,
+                                              centre.x - barLight.x * barHalfWidth * 1.05f,
+                                              centre.y - barLight.y * barHalfWidth * 1.05f,
                                               false);
                 barFill.addColour (0.55, plasticColour);
                 g.setGradientFill (barFill);
@@ -104,13 +112,18 @@ public:
             g.setColour (juce::Colours::black.withAlpha (0.60f));
             g.strokePath (bar, juce::PathStrokeType (juce::jmax (0.7f, R * 0.008f)));
 
-            // Top bevel on the bar.
-            g.setColour (juce::Colours::white.withAlpha (0.09f));
-            g.drawLine (centre.x - barHalf + R * 0.06f,
-                        centre.y - barHalfWidth + R * 0.035f,
-                        centre.x + barHalf - R * 0.06f,
-                        centre.y - barHalfWidth + R * 0.035f,
-                        juce::jmax (0.6f, R * 0.006f));
+            // Top bevel on whichever long edge of the bar faces the light.
+            {
+                const float edgeY = (barLight.y <= 0.0f
+                                         ? centre.y - barHalfWidth + R * 0.035f
+                                         : centre.y + barHalfWidth - R * 0.035f);
+                g.setColour (juce::Colours::white.withAlpha (0.09f));
+                g.drawLine (centre.x - barHalf + R * 0.06f,
+                            edgeY,
+                            centre.x + barHalf - R * 0.06f,
+                            edgeY,
+                            juce::jmax (0.6f, R * 0.006f));
+            }
 
             // White index inlay on the positive wing.
             {
@@ -145,11 +158,11 @@ public:
             const float floorR = capR * 0.90f;
 
             juce::ColourGradient capFill (plasticDark (0.48f),
-                                          centre.x - floorR * 0.45f,
-                                          centre.y - floorR * 0.50f,
+                                          centre.x + panelLight.x * floorR * 0.50f,
+                                          centre.y + panelLight.y * floorR * 0.50f,
                                           plasticLit (0.07f),
-                                          centre.x + floorR * 0.38f,
-                                          centre.y + floorR * 0.62f,
+                                          centre.x - panelLight.x * floorR * 0.50f,
+                                          centre.y - panelLight.y * floorR * 0.50f,
                                           false);
             capFill.addColour (0.55, plasticDark (0.18f));
             g.setGradientFill (capFill);
@@ -162,21 +175,21 @@ public:
                 g.reduceClipRegion (clipPath, {});
 
                 juce::ColourGradient innerShadow (juce::Colours::black.withAlpha (0.65f),
-                                                  centre.x - floorR * 0.55f,
-                                                  centre.y - floorR * 0.58f,
+                                                  centre.x + panelLight.x * floorR * 0.56f,
+                                                  centre.y + panelLight.y * floorR * 0.56f,
                                                   juce::Colours::transparentBlack,
-                                                  centre.x + floorR * 0.10f,
-                                                  centre.y + floorR * 0.10f,
+                                                  centre.x - panelLight.x * floorR * 0.10f,
+                                                  centre.y - panelLight.y * floorR * 0.10f,
                                                   false);
                 g.setGradientFill (innerShadow);
                 g.fillEllipse (circle (floorR));
 
                 juce::ColourGradient innerLight (juce::Colours::transparentWhite,
-                                                 centre.x - floorR * 0.10f,
-                                                 centre.y - floorR * 0.10f,
+                                                 centre.x + panelLight.x * floorR * 0.10f,
+                                                 centre.y + panelLight.y * floorR * 0.10f,
                                                  juce::Colours::white.withAlpha (0.10f),
-                                                 centre.x + floorR * 0.45f,
-                                                 centre.y + floorR * 0.52f,
+                                                 centre.x - panelLight.x * floorR * 0.48f,
+                                                 centre.y - panelLight.y * floorR * 0.48f,
                                                  false);
                 g.setGradientFill (innerLight);
                 g.fillEllipse (circle (floorR));
@@ -185,14 +198,22 @@ public:
             g.setColour (juce::Colours::black.withAlpha (0.55f));
             g.drawEllipse (circle (floorR), juce::jmax (0.8f, R * 0.009f));
 
-            // Inner wall: shadow on the upper left, light on the lower right.
+            // Inner wall: the recess wall on the light side is shadowed, the
+            // opposite wall catches the light. Both arcs follow the fixed
+            // light rather than a hand-picked pair of angles. juce arcs start
+            // at 12 o'clock and run clockwise, hence the quarter turn.
             {
+                const float shadowCentre = KnobLight::toArcAngle (lightScreenAngle);
+                const float litCentre    = shadowCentre
+                                         - juce::MathConstants<float>::pi;
+                const float halfSpan     = juce::MathConstants<float>::pi * 0.30f;
+
                 juce::Path innerShadow;
                 innerShadow.addCentredArc (centre.x, centre.y,
                                            floorR * 0.94f, floorR * 0.94f,
                                            0.0f,
-                                           juce::MathConstants<float>::pi * 0.78f,
-                                           juce::MathConstants<float>::pi * 1.38f,
+                                           shadowCentre - halfSpan,
+                                           shadowCentre + halfSpan,
                                            true);
                 g.setColour (juce::Colours::black.withAlpha (0.60f));
                 g.strokePath (innerShadow, juce::PathStrokeType (juce::jmax (1.2f, R * 0.012f)));
@@ -201,8 +222,8 @@ public:
                 innerLight.addCentredArc (centre.x, centre.y,
                                           floorR * 0.94f, floorR * 0.94f,
                                           0.0f,
-                                          juce::MathConstants<float>::pi * 1.80f,
-                                          juce::MathConstants<float>::pi * 2.40f,
+                                          litCentre - halfSpan,
+                                          litCentre + halfSpan,
                                           true);
                 g.setColour (juce::Colours::white.withAlpha (0.20f));
                 g.strokePath (innerLight, juce::PathStrokeType (juce::jmax (1.0f, R * 0.010f)));

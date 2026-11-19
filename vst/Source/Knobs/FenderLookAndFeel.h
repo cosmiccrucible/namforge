@@ -7,7 +7,7 @@
 #include "KnobColours.h"
 
 /** Fender-style numbered skirt knob, straight-on, without the text labels. */
-class FenderLookAndFeel : public juce::LookAndFeel_V4
+class FenderLookAndFeel : public KnobLookAndFeel
 {
 public:
     FenderLookAndFeel() = default;
@@ -19,6 +19,7 @@ public:
     }
 
     juce::Colour getPlasticColour() const noexcept  { return plasticColour; }
+
 
     void setPlasticFinish (KnobFinish f) noexcept
     {
@@ -48,6 +49,8 @@ public:
         const float topR = R * 0.635f;
         juce::ignoreUnused (sliderPos);
 
+        const auto panelLight = light.unitDirection();
+
         auto circle = [&centre] (float r)
         {
             return juce::Rectangle<float> (centre.x - r, centre.y - r,
@@ -60,17 +63,17 @@ public:
             const float alpha = 0.035f - (float) i * 0.0055f;
 
             g.setColour (juce::Colours::black.withAlpha (juce::jmax (0.0f, alpha)));
-            g.fillEllipse (circle (R + grow).translated (R * 0.015f, R * 0.035f));
+            g.fillEllipse (light.panelRect (circle (R + grow), R * 0.015f, R * 0.035f));
         }
 
         // Skirt.
         {
             juce::ColourGradient skirt (plasticLit (0.12f),
-                                        centre.x - R * 0.42f,
-                                        centre.y - R * 0.44f,
+                                        centre.x + panelLight.x * R * 0.62f,
+                                        centre.y + panelLight.y * R * 0.62f,
                                         plasticDark (0.80f),
-                                        centre.x + R * 0.42f,
-                                        centre.y + R * 0.76f,
+                                        centre.x - panelLight.x * R * 0.62f,
+                                        centre.y - panelLight.y * R * 0.62f,
                                         false);
             skirt.addColour (0.53, plasticColour);
             g.setGradientFill (skirt);
@@ -82,10 +85,12 @@ public:
 
         {
             juce::Path rim;
+            const float arcCentre = KnobLight::toArcAngle (light.screenAzimuthRadians());
+            const float halfSpan  = juce::MathConstants<float>::pi * 0.30f;
             rim.addCentredArc (centre.x, centre.y, R * 0.985f, R * 0.985f,
                                0.0f,
-                               juce::MathConstants<float>::pi * 0.82f,
-                               juce::MathConstants<float>::pi * 1.42f,
+                               arcCentre - halfSpan,
+                               arcCentre + halfSpan,
                                true);
             g.setColour (juce::Colours::white.withAlpha (0.14f));
             g.strokePath (rim, juce::PathStrokeType (juce::jmax (0.8f, R * 0.010f)));
@@ -98,11 +103,11 @@ public:
         // Top cylinder.
         {
             juce::ColourGradient top (plasticLit (0.08f),
-                                      centre.x - topR * 0.45f,
-                                      centre.y - topR * 0.48f,
+                                      centre.x + panelLight.x * topR * 0.60f,
+                                      centre.y + panelLight.y * topR * 0.60f,
                                       plasticDark (0.62f),
-                                      centre.x + topR * 0.40f,
-                                      centre.y + topR * 0.62f,
+                                      centre.x - panelLight.x * topR * 0.60f,
+                                      centre.y - panelLight.y * topR * 0.60f,
                                       false);
             top.addColour (0.58, plasticColour);
             g.setGradientFill (top);
@@ -119,7 +124,7 @@ public:
                 const auto p0 = centre.getPointOnCircumference (topR * 0.905f, a);
                 const auto p1 = centre.getPointOnCircumference (topR * 1.020f, a);
 
-                const float lit = juce::jmax (0.0f, std::cos (a - 2.35f));
+                const float lit = light.key (a);
                 g.setColour (juce::Colours::white.withAlpha (0.04f + 0.16f * lit));
                 g.drawLine ({ p0, p1 }, juce::jmax (0.6f, R * 0.008f));
 
@@ -136,11 +141,11 @@ public:
         // Satin top face.
         {
             juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.10f * glossScale()),
-                                        centre.x - topR * 0.55f,
-                                        centre.y - topR * 0.55f,
+                                        centre.x + panelLight.x * topR * 0.72f,
+                                        centre.y + panelLight.y * topR * 0.72f,
                                         juce::Colours::transparentWhite,
-                                        centre.x + topR * 0.10f,
-                                        centre.y + topR * 0.18f,
+                                        centre.x - panelLight.x * topR * 0.18f,
+                                        centre.y - panelLight.y * topR * 0.18f,
                                         false);
             g.setGradientFill (gloss);
             g.fillEllipse (circle (topR * 0.96f));

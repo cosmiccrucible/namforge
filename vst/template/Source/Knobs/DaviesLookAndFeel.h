@@ -13,7 +13,7 @@
     The white index is a stripe across the bar near its outer end. The bar is
     extruded slightly toward the viewer so its height reads in the axial view.
 */
-class DaviesLookAndFeel : public juce::LookAndFeel_V4
+class DaviesLookAndFeel : public KnobLookAndFeel
 {
 public:
     DaviesLookAndFeel() = default;
@@ -21,6 +21,7 @@ public:
     void setPlasticColour (juce::Colour c) noexcept { plasticColour = c; }
     juce::Colour getPlasticColour() const noexcept  { return plasticColour; }
     void setPlasticFinish (KnobFinish f) noexcept   { plasticColour = getKnobFinishColour (f); }
+
 
     void drawRotarySlider (juce::Graphics& g,
                            int x, int y, int width, int height,
@@ -47,6 +48,11 @@ public:
         const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
+        // Fixed light in screen space, and the same light pulled into the
+        // pointer bar's rotating frame.
+        const auto panelLight = light.unitDirection();
+        const auto barLight   = light.unitDirectionInRotatedSpace (angle);
+
         auto circle = [&centre] (float r)
         {
             return juce::Rectangle<float> (centre.x - r, centre.y - r,
@@ -60,17 +66,17 @@ public:
             const float alpha = 0.035f - (float) i * 0.0055f;
 
             g.setColour (juce::Colours::black.withAlpha (juce::jmax (0.0f, alpha)));
-            g.fillEllipse (circle (R + grow).translated (R * 0.016f, R * 0.038f));
+            g.fillEllipse (light.panelRect (circle (R + grow), R * 0.016f, R * 0.038f));
         }
 
         // Base disc.
         {
             juce::ColourGradient base (plasticLit (0.11f),
-                                       centre.x - R * 0.44f,
-                                       centre.y - R * 0.48f,
+                                       centre.x + panelLight.x * R * 0.72f,
+                                       centre.y + panelLight.y * R * 0.72f,
                                        plasticDark (0.80f),
-                                       centre.x + R * 0.42f,
-                                       centre.y + R * 0.76f,
+                                       centre.x - panelLight.x * R * 0.72f,
+                                       centre.y - panelLight.y * R * 0.72f,
                                        false);
             base.addColour (0.50, plasticColour);
             g.setGradientFill (base);
@@ -85,11 +91,11 @@ public:
             g.reduceClipRegion (clipPath, {});
 
             juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.16f * glossScale()),
-                                        centre.x - R * 0.62f,
-                                        centre.y - R * 0.52f,
+                                        centre.x + panelLight.x * R * 0.66f,
+                                        centre.y + panelLight.y * R * 0.66f,
                                         juce::Colours::transparentWhite,
-                                        centre.x + R * 0.06f,
-                                        centre.y + R * 0.20f,
+                                        centre.x - panelLight.x * R * 0.18f,
+                                        centre.y - panelLight.y * R * 0.18f,
                                         false);
             g.setGradientFill (gloss);
             g.fillEllipse (circle (R));
@@ -188,12 +194,15 @@ public:
         juce::Graphics::ScopedSaveState rotated (g);
         g.addTransform (barTransform);
 
-        // Bevel sides of the bar.
+        // Bevel sides of the bar, lit in the bar's own frame so the highlight
+        // stays on the upper-left edge of the panel, not of the bar.
         {
             juce::ColourGradient bevel (plasticLit (0.17f),
-                                        -barHalfLength * 0.5f, -barHalfWidth,
+                                        barLight.x * barHalfLength * 0.55f,
+                                        barLight.y * barHalfLength * 0.55f,
                                         plasticDark (0.58f),
-                                        barHalfLength * 0.4f, barHalfWidth,
+                                        -barLight.x * barHalfLength * 0.55f,
+                                        -barLight.y * barHalfLength * 0.55f,
                                         false);
             bevel.addColour (0.55, plasticColour);
             g.setGradientFill (bevel);
@@ -206,9 +215,11 @@ public:
         // Flat top face.
         {
             juce::ColourGradient top (plasticLit (0.08f),
-                                      -barHalfLength * 0.4f, -barHalfWidth * 0.7f,
+                                      barLight.x * barHalfLength * 0.45f,
+                                      barLight.y * barHalfLength * 0.45f,
                                       plasticDark (0.45f),
-                                      barHalfLength * 0.4f, barHalfWidth * 0.8f,
+                                      -barLight.x * barHalfLength * 0.45f,
+                                      -barLight.y * barHalfLength * 0.45f,
                                       false);
             top.addColour (0.55, plasticColour);
             g.setGradientFill (top);
@@ -217,12 +228,16 @@ public:
             g.setColour (juce::Colours::black.withAlpha (0.44f));
             g.strokePath (barTop, juce::PathStrokeType (juce::jmax (0.6f, R * 0.006f)));
 
-            // Polished highlight along the upper edge of the top face.
+            // Polished highlight along the long edge that faces the light.
+            const float edgeInset = barHalfWidth - topInset;
+            const float edgeY = (barLight.y <= 0.0f
+                                     ? -edgeInset + R * 0.025f
+                                     :  edgeInset - R * 0.025f);
             g.setColour (juce::Colours::white.withAlpha (0.12f));
             g.drawLine (-barHalfLength + R * 0.10f,
-                        -barHalfWidth + topInset + R * 0.025f,
+                        edgeY,
                         barHalfLength - R * 0.10f,
-                        -barHalfWidth + topInset + R * 0.025f,
+                        edgeY,
                         juce::jmax (0.6f, R * 0.006f));
         }
 

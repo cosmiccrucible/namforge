@@ -14,7 +14,7 @@
     fluted side is represented by the scalloped outer edge; there is deliberately
     no three-quarter projection.
 */
-class NeveBasicLookAndFeel : public juce::LookAndFeel_V4
+class NeveBasicLookAndFeel : public KnobLookAndFeel
 {
 public:
     NeveBasicLookAndFeel() = default;
@@ -26,6 +26,7 @@ public:
     {
         plasticColour = getKnobFinishColour (finish);
     }
+
 
     void drawRotarySlider (juce::Graphics& g,
                            int x, int y, int width, int height,
@@ -50,6 +51,8 @@ public:
         const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
+        const auto panelLight = light.unitDirection();
+
         // Contact shadow.
         for (int i = 5; i >= 1; --i)
         {
@@ -57,8 +60,9 @@ public:
             const float alpha = 0.035f - (float) i * 0.0055f;
 
             g.setColour (juce::Colours::black.withAlpha (juce::jmax (0.0f, alpha)));
-            g.fillEllipse (oval (centre.translated (R * 0.018f,
-                                                    R * 0.035f + grow * 0.20f),
+            g.fillEllipse (oval (light.panelPoint (centre,
+                                                  R * 0.018f,
+                                                  R * 0.035f + grow * 0.20f),
                                  R + grow, R + grow));
         }
 
@@ -66,11 +70,11 @@ public:
 
         {
             juce::ColourGradient fill (plasticLit (0.14f),
-                                       centre.x - R * 0.45f,
-                                       centre.y - R * 0.45f,
+                                       centre.x + panelLight.x * R * 0.60f,
+                                       centre.y + panelLight.y * R * 0.60f,
                                        plasticDark (0.76f),
-                                       centre.x + R * 0.42f,
-                                       centre.y + R * 0.72f,
+                                       centre.x - panelLight.x * R * 0.60f,
+                                       centre.y - panelLight.y * R * 0.60f,
                                        false);
             fill.addColour (0.55, plasticColour);
             g.setGradientFill (fill);
@@ -85,11 +89,11 @@ public:
             g.reduceClipRegion (clipPath, {});
 
             juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.17f * glossScale()),
-                                        centre.x - R * 0.60f,
-                                        centre.y - R * 0.60f,
+                                        centre.x + panelLight.x * R * 0.72f,
+                                        centre.y + panelLight.y * R * 0.72f,
                                         juce::Colours::transparentWhite,
-                                        centre.x + R * 0.05f,
-                                        centre.y + R * 0.20f,
+                                        centre.x - panelLight.x * R * 0.16f,
+                                        centre.y - panelLight.y * R * 0.16f,
                                         false);
             g.setGradientFill (gloss);
             g.fillPath (body);
@@ -107,11 +111,11 @@ public:
 
         {
             juce::ColourGradient recessFill (plasticDark (0.10f),
-                                             centre.x - recessR * 0.40f,
-                                             centre.y - recessR * 0.38f,
+                                             centre.x + panelLight.x * recessR * 0.44f,
+                                             centre.y + panelLight.y * recessR * 0.44f,
                                              plasticDark (0.48f),
-                                             centre.x + recessR * 0.36f,
-                                             centre.y + recessR * 0.58f,
+                                             centre.x - panelLight.x * recessR * 0.44f,
+                                             centre.y - panelLight.y * recessR * 0.44f,
                                              false);
             g.setGradientFill (recessFill);
             g.fillEllipse (recess);
@@ -121,12 +125,16 @@ public:
         g.drawEllipse (recess, 1.2f);
 
         {
+            // Inner wall of the recess: lit on the side away from the light.
             juce::Path recessHighlight;
+            const float litCentre = KnobLight::toArcAngle (light.screenAzimuthRadians())
+                                  - juce::MathConstants<float>::pi;
+            const float halfSpan  = juce::MathConstants<float>::pi * 0.34f;
             recessHighlight.addCentredArc (centre.x, centre.y + R * 0.012f,
                                            recessR * 0.985f, recessR * 0.985f,
                                            0.0f,
-                                           juce::MathConstants<float>::pi * 0.08f,
-                                           juce::MathConstants<float>::pi * 0.92f,
+                                           litCentre - halfSpan,
+                                           litCentre + halfSpan,
                                            true);
             g.setColour (juce::Colours::white.withAlpha (0.12f));
             g.strokePath (recessHighlight, juce::PathStrokeType (1.0f));
@@ -135,13 +143,15 @@ public:
         drawPointer (g, centre, R * 0.93f, angle, 0.725f,
                      juce::jmax (1.6f, R * 0.030f));
 
-        // Light on the scalloped outer rim.
+        // Light on the scalloped outer rim, on the side facing the key light.
         {
             juce::Path rim;
+            const float arcCentre = KnobLight::toArcAngle (light.screenAzimuthRadians());
+            const float halfSpan  = juce::MathConstants<float>::pi * 0.29f;
             rim.addCentredArc (centre.x, centre.y, R * 0.985f, R * 0.985f,
                                0.0f,
-                               juce::MathConstants<float>::pi * 0.82f,
-                               juce::MathConstants<float>::pi * 1.40f,
+                               arcCentre - halfSpan,
+                               arcCentre + halfSpan,
                                true);
             g.setColour (juce::Colours::white.withAlpha (0.14f));
             g.strokePath (rim, juce::PathStrokeType (juce::jmax (1.0f, R * 0.012f)));

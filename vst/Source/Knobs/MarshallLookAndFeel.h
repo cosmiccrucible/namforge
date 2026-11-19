@@ -7,7 +7,7 @@
 #include "KnobColours.h"
 
 /** Marshall-style fluted knob with a spun metal cap, straight-on. */
-class MarshallLookAndFeel : public juce::LookAndFeel_V4
+class MarshallLookAndFeel : public KnobLookAndFeel
 {
 public:
     MarshallLookAndFeel() = default;
@@ -19,6 +19,7 @@ public:
     void setMetalColour (juce::Colour c) noexcept { metalColour = c; }
     juce::Colour getMetalColour() const noexcept  { return metalColour; }
     void setMetalFinish (KnobMetalFinish f) noexcept { metalColour = getKnobMetalColour (f); }
+
 
     void drawRotarySlider (juce::Graphics& g,
                            int x, int y, int width, int height,
@@ -43,6 +44,8 @@ public:
         const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
+        const auto panelLight = light.unitDirection();
+
         auto circle = [&centre] (float r)
         {
             return juce::Rectangle<float> (centre.x - r, centre.y - r,
@@ -55,7 +58,7 @@ public:
             const float alpha = 0.035f - (float) i * 0.0055f;
 
             g.setColour (juce::Colours::black.withAlpha (juce::jmax (0.0f, alpha)));
-            g.fillEllipse (circle (R + grow).translated (R * 0.015f, R * 0.035f));
+            g.fillEllipse (light.panelRect (circle (R + grow), R * 0.015f, R * 0.035f));
         }
 
         auto makeFluted = [&] (float radius)
@@ -85,11 +88,11 @@ public:
 
         {
             juce::ColourGradient fill (plasticLit (0.12f),
-                                       centre.x - R * 0.45f,
-                                       centre.y - R * 0.45f,
+                                       centre.x + panelLight.x * R * 0.62f,
+                                       centre.y + panelLight.y * R * 0.62f,
                                        plasticDark (0.82f),
-                                       centre.x + R * 0.42f,
-                                       centre.y + R * 0.72f,
+                                       centre.x - panelLight.x * R * 0.62f,
+                                       centre.y - panelLight.y * R * 0.62f,
                                        false);
             fill.addColour (0.52, plasticColour);
             g.setGradientFill (fill);
@@ -105,7 +108,7 @@ public:
                 const auto p0 = centre.getPointOnCircumference (R * 0.88f, a);
                 const auto p1 = centre.getPointOnCircumference (R * 1.00f, a);
 
-                const float lit = juce::jmax (0.0f, std::cos (a - 2.35f));
+                const float lit = light.key (a);
                 g.setColour (juce::Colours::white.withAlpha (0.04f + 0.22f * lit));
                 g.drawLine ({ p0, p1 }, juce::jmax (0.8f, R * 0.012f));
 
@@ -125,11 +128,11 @@ public:
 
         {
             juce::ColourGradient bezel (metalColour.interpolatedWith (juce::Colours::white, 0.45f),
-                                        centre.x - capR * 0.60f,
-                                        centre.y - capR * 0.62f,
+                                        centre.x + panelLight.x * capR * 0.66f,
+                                        centre.y + panelLight.y * capR * 0.66f,
                                         metalColour.interpolatedWith (juce::Colours::black, 0.65f),
-                                        centre.x + capR * 0.54f,
-                                        centre.y + capR * 0.72f,
+                                        centre.x - panelLight.x * capR * 0.66f,
+                                        centre.y - panelLight.y * capR * 0.66f,
                                         false);
             g.setGradientFill (bezel);
             g.fillEllipse (circle (capR * 1.045f));
@@ -137,11 +140,11 @@ public:
 
         {
             juce::ColourGradient metal (metalColour.interpolatedWith (juce::Colours::white, 0.72f),
-                                        centre.x - capR * 0.55f,
-                                        centre.y - capR * 0.58f,
+                                        centre.x + panelLight.x * capR * 0.66f,
+                                        centre.y + panelLight.y * capR * 0.66f,
                                         metalColour.interpolatedWith (juce::Colours::black, 0.52f),
-                                        centre.x + capR * 0.55f,
-                                        centre.y + capR * 0.68f,
+                                        centre.x - panelLight.x * capR * 0.66f,
+                                        centre.y - panelLight.y * capR * 0.66f,
                                         false);
             metal.addColour (0.24, metalColour.interpolatedWith (juce::Colours::white, 0.38f));
             metal.addColour (0.55, metalColour);
@@ -169,7 +172,7 @@ public:
             for (int i = 0; i < 120; ++i)
             {
                 const float a = juce::MathConstants<float>::twoPi * (float) i / 120.0f;
-                const float lit = juce::jmax (0.0f, std::cos (a + 2.25f));
+                const float lit = light.key (a);
                 g.setColour (juce::Colours::white.withAlpha (0.006f + 0.030f * std::pow (lit, 4.0f)));
                 g.drawLine (centre.x + std::cos (a) * capR * 0.06f,
                             centre.y + std::sin (a) * capR * 0.06f,
