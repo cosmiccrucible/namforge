@@ -191,6 +191,7 @@ int main (int argc, char** argv)
         const bool isLancashire = (model == "lancashire" || model == "neve-basic" || model == "neve");
         const bool isMarconi   = (model == "marconi" || model == "neve-marconi");
         const bool isChicken   = (model == "chicken-head" || model == "chickenhead");
+        const bool isChickenSkirted = (model == "chicken-head-skirted" || model == "chickenhead-skirted");
         const bool isOblong    = (model == "oblong" || model == "davies");
         const bool isNumbered    = (model == "numbered" || model == "fender");
         const bool isMilton  = (model == "milton" || model == "marshall");
@@ -207,6 +208,7 @@ int main (int argc, char** argv)
         const bool isLocket    = (model == "locket");
         const bool isDimple    = (model == "dimple");
         const bool isSepto     = (model == "septo" || model == "septo-skirted");
+        const bool isSeventysix = (model == "seventysix" || model == "seventysix-skirted");
 
         const juce::String finishName = argc > 4 ? juce::String (argv[4])
                                                  : juce::String();
@@ -244,6 +246,12 @@ int main (int argc, char** argv)
         else if (isLancashire)
         {
             auto knob = std::make_unique<LancashireLookAndFeel>();
+            applyFinish (*knob);
+            laf = std::move (knob);
+        }
+        else if (isChickenSkirted)
+        {
+            auto knob = std::make_unique<ChickenHeadSkirtedLookAndFeel>();
             applyFinish (*knob);
             laf = std::move (knob);
         }
@@ -342,6 +350,22 @@ int main (int argc, char** argv)
                 knob = std::make_unique<SeptoSkirtedLookAndFeel>();
 
             applyFinish (*knob);
+            laf = std::move (knob);
+        }
+        else if (isSeventysix)
+        {
+            std::unique_ptr<SeventysixKnobLookAndFeel> knob;
+
+            if (model == "seventysix")
+                knob = std::make_unique<SeventysixLookAndFeel>();
+            else
+                knob = std::make_unique<SeventysixSkirtedLookAndFeel>();
+
+            applyFinish (*knob);
+
+            if (metalName.isNotEmpty() && foundMetal)
+                knob->setMetalFinish (metal);
+
             laf = std::move (knob);
         }
         else if (isDimple)

@@ -13,7 +13,7 @@
         MarconiLookAndFeel
 
     Classic amp knobs:
-        ChickenHeadLookAndFeel
+        ChickenHeadLookAndFeel, ChickenHeadSkirtedLookAndFeel
         OblongLookAndFeel
         NumberedLookAndFeel
         MiltonLookAndFeel
@@ -33,6 +33,7 @@
         LocketLookAndFeel
         DimpleLookAndFeel
         SeptoLookAndFeel, SeptoSkirtedLookAndFeel
+        SeventysixLookAndFeel, SeventysixSkirtedLookAndFeel
 */
 
 #include "AmericanLookAndFeel.h"
@@ -52,5 +53,6 @@
 #include "OxfordCrenellatedLookAndFeel.h"
 #include "OxfordLookAndFeel.h"
 #include "SeptoLookAndFeel.h"
+#include "SeventysixLookAndFeel.h"
 #include "SpaceshipLookAndFeel.h"
 #include "VaporwaveLookAndFeel.h"

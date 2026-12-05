@@ -6,12 +6,13 @@
 
 #include "KnobColours.h"
 
-/** Vaporwave knob: a flat, recessed plastic disc in a thin dark bezel with a
-    straight bar pointer.
+/** Vaporwave knob: a flat plastic disc in a thin dark bezel with a straight
+    bar pointer.
 
-    - a near-black bevelled bezel ring, darkest on the lit side,
-    - a flat solid face (plastic finish) with a soft inner shadow on the lit
-      edge and a thin light rim on the opposite edge,
+    - a near-black bevelled bezel ring, lightening to grey toward the light
+      and darkest on the far side,
+    - a flat solid face (plastic finish) with a thin light rim on the lit edge
+      and a soft shadow on the far edge,
     - a square-ended bar pointer running from the face edge in towards the hub.
 
     Only the pointer moves with the value. Every shading term is derived from
@@ -64,8 +65,8 @@ public:
                                            r * 2.0f, r * 2.0f);
         };
 
-        // Bezel: near-black, darkest on the lit side, lightening to grey on
-        // the far side.
+        // Bezel: a raised near-black ring, lightening to grey toward the light
+        // and darkest on the far side, like the rest of the collection.
         {
             juce::Path ring;
             ring.addEllipse (circle (R));
@@ -75,10 +76,10 @@ public:
             const auto lit    = light.litPoint (centre, R);
             const auto shaded = light.shadedPoint (centre, R);
 
-            juce::ColourGradient bezel (juce::Colour (0xff070707), lit.x, lit.y,
-                                        juce::Colour (0xff555555), shaded.x, shaded.y,
+            juce::ColourGradient bezel (juce::Colour (0xff555555), lit.x, lit.y,
+                                        juce::Colour (0xff070707), shaded.x, shaded.y,
                                         false);
-            bezel.addColour (0.55, juce::Colour (0xff101010));
+            bezel.addColour (0.45, juce::Colour (0xff101010));
             g.setGradientFill (bezel);
             g.fillPath (ring);
         }
@@ -87,7 +88,7 @@ public:
         g.setColour (plasticColour);
         g.fillEllipse (circle (faceR));
 
-        // Inner shadow on the lit edge and a thin light rim on the far edge.
+        // Inner shadow on the far edge and a thin light rim on the lit edge.
         {
             juce::Graphics::ScopedSaveState clip (g);
             juce::Path faceClip;
@@ -100,10 +101,10 @@ public:
             {
                 const float t = (float) i / (float) (layers - 1);
 
-                // The hole is the face moved away from the light, so a crescent
-                // of the face stays uncovered on the lit side.
+                // The hole is the face moved toward the light, so a crescent
+                // of the face stays covered on the far side.
                 const float shadowShift = R * (0.012f + 0.040f * (1.0f - t));
-                const auto  shadowC = centre - lightDir * shadowShift;
+                const auto  shadowC = centre + lightDir * shadowShift;
 
                 juce::Path shadow;
                 shadow.addRectangle (circle (faceR * 1.3f));
@@ -116,7 +117,7 @@ public:
             }
 
             const float rimShift = R * 0.012f;
-            const auto  rimC = centre + lightDir * rimShift;
+            const auto  rimC = centre - lightDir * rimShift;
 
             juce::Path rim;
             rim.addRectangle (circle (faceR * 1.3f));
@@ -124,8 +125,8 @@ public:
                                                     faceR * 2.0f, faceR * 2.0f));
             rim.setUsingNonZeroWinding (false);
 
-            // The hole moved towards the light leaves a thin sliver of the
-            // face on the far side, which catches the light.
+            // The hole moved away from the light leaves a thin sliver of the
+            // face on the lit side, which catches the light.
             g.setColour (juce::Colours::white.withAlpha (0.30f));
             g.fillPath (rim);
         }

@@ -56,6 +56,7 @@ as aliases, so saved projects still load.
 | Lancashire | `LancashireLookAndFeel` | Soft satin fluted knob: eighteen rounded flutes, a flat rim, a shallow recessed top and a radial pointer. Straight-on view only. |
 | Marconi | `MarconiLookAndFeel` | Dished plastic disc with two tapered wings and an index inlay along the pointer wing. Straight-on view only. |
 | Chicken-Head | `ChickenHeadLookAndFeel` | Asymmetric pointer knob with wide tail, tapered pointer and raised hub. |
+| Chicken-Head Skirted | `ChickenHeadSkirtedLookAndFeel` | The Chicken-Head body on a round flat skirt of the same plastic, as wide as the tail is long, so the pointer protrudes past it; cast shadow onto the skirt. |
 | Oblong | `OblongLookAndFeel` | Circular base with a raised rectangular pointer bar, a longitudinal white pointer stripe at its outer end, and a set-screw hole. |
 | Numbered | `NumberedLookAndFeel` | Numbered skirt and knurled top; text and pointer omitted. Numbers descend 10→1 left to right with 5 at top centre, large and set toward the outer edge, clear of the top ring, white except on White and Cream. |
 | Milton | `MiltonLookAndFeel` | Fluted black case with a flat shoulder and a steep wall, and a spun-metal cap; pointer black on silver/gold, white on brushed black. |
@@ -64,7 +65,7 @@ as aliases, so saved projects still load.
 | Oxford Crenellated | `OxfordCrenellatedLookAndFeel` | Oxford body with five large raised grip sections and the same narrow recessed indents. |
 | American | `AmericanLookAndFeel` | Black four-lobed body, one lobe larger, with a coloured insert and a Japan-style white position dot. |
 | Spaceship | `SpaceshipLookAndFeel` | Brushed metal core, black knurled ring, metal skirt with a black triangular pointer. |
-| Vaporwave | `VaporwaveLookAndFeel` | Flat recessed plastic disc in a dark bevelled bezel (0.10 of the radius) with a straight bar pointer; plastic finish only. |
+| Vaporwave | `VaporwaveLookAndFeel` | Flat plastic disc in a dark bevelled bezel (0.10 of the radius) with a straight bar pointer; plastic finish only. |
 | Beacon | `BeaconLookAndFeel` | All-black plastic knob: beaded skirt, raised domed cap and a straight rectangular pointer. The palette colours the POINTER, not the body (default Modern Orange; warm white on Black). |
 | Coin | `CoinLookAndFeel` | One-piece metal knob with a 24-bead scalloped edge, flat face and a straight bar pointer; metal finish only (aluminium, gold, brushed black), `knobFinish` is ignored. |
 | Modernist | `ModernistLookAndFeel` | Flat plain plastic disc with a thin rounded edge and a square-ended bar pointer; plastic palette (default Modern Orange). |
@@ -72,6 +73,8 @@ as aliases, so saved projects still load.
 | Dimple | `DimpleLookAndFeel` | Plain round brushed-metal knob whose pointer is a shallow circular dimple near the edge; metal finish only (aluminium, gold, brushed black), `knobFinish` is ignored. |
 | Septo | `SeptoLookAndFeel` | Glossy seven-lobed plastic body: steep lobed flanks, a softly domed top with a gloss line along its edge, and an inlaid pointer bar from a lobe crest toward the centre; plastic palette (default Black). |
 | Septo Skirted | `SeptoSkirtedLookAndFeel` | The Septo body on a round flat skirt of the same plastic. |
+| Seventysix | `SeventysixLookAndFeel` | Brushed metal insert in a plastic ring; a small spherical dimple near the insert's edge is the pointer; plastic palette for the ring (default Black), metal finish for the insert (default aluminium). |
+| Seventysix Skirted | `SeventysixSkirtedLookAndFeel` | The Seventysix ring and insert on a wide sloped plastic skirt, with an inlaid pointer line on the skirt lined up with the dimple. |
 
 ![Nam Forge knob collection](knob-collection.png)
 
@@ -165,11 +168,12 @@ Oxford uses white pointer lines except on White and Cream, which switch to charc
 
 ## Vaporwave
 
-[`VaporwaveLookAndFeel`](../vst/Source/Knobs/VaporwaveLookAndFeel.h) is a flat,
-recessed plastic disc in a thin dark bezel (about 6% of the outer radius). The
-bezel is darkest on the lit side and lightens to grey on the far side; the face
-is one solid plastic colour with a soft inner shadow along the lit edge and a
-thin light rim on the opposite edge. A straight, square-ended bar pointer runs
+[`VaporwaveLookAndFeel`](../vst/Source/Knobs/VaporwaveLookAndFeel.h) is a flat
+plastic disc in a thin dark bezel (about 10% of the outer radius). Like the
+rest of the collection it is lit from the upper left: the bezel lightens to
+grey toward the light and is darkest on the far side; the face is one solid
+plastic colour with a thin light rim on the lit edge and a soft shadow along
+the far edge. A straight, square-ended bar pointer runs
 from the face edge to 0.2 of the radius from the centre. Only the pointer
 moves; the bezel and face shading are derived from `KnobLight` and stay put on
 the panel, including through the HISE rotating wrapper. Default finish is
@@ -259,6 +263,41 @@ the body alone, filling the knob. The plastic palette colours body and skirt
 ![Septo Skirted at minimum, centre and maximum](knob-septo-skirted.png)
 
 ![Septo at minimum, centre and maximum](knob-septo.png)
+
+## Chicken-Head Skirted
+
+`ChickenHeadSkirtedLookAndFeel` (in
+[`ChickenHeadLookAndFeel.h`](../vst/Source/Knobs/ChickenHeadLookAndFeel.h))
+sets the Chicken-Head body on a round flat skirt of the same plastic, 0.83 of
+the body radius: about as wide as the tail is long, so the fatter half bounds
+the skirt and the pointer runs out past it over the panel. The skirt stays on the panel with a lit rounded edge; the body
+throws a cast shadow onto it away from the light, so it stands off a surface of
+its own colour. Plastic palette (default near black); the index line follows
+the collection rule.
+
+Both Chicken-Head models outline only the body's silhouette: the tail,
+pointer and hub are overlapping shapes, so the outline is stroked first and the
+fill covers its inner half, and no edge shows through where the shapes meet.
+
+![Chicken-Head Skirted at minimum, centre and maximum](knob-chicken-head-skirted.png)
+
+## Seventysix and Seventysix Skirted
+
+[`SeventysixLookAndFeel.h`](../vst/Source/Knobs/SeventysixLookAndFeel.h) holds
+both models (shared base `SeventysixKnobLookAndFeel`). A flat brushed metal
+insert sits in a plastic ring with a lit lip; a small spherical dimple near the
+insert's edge is the pointer, shaded as a hollow like Dimple's.
+`SeventysixSkirtedLookAndFeel` puts the ring on a wide sloped plastic skirt
+(ring 0.71, insert 0.665 of the skirt radius) that the ring shades away from
+the light, with an inlaid pointer line on the skirt lined up with the dimple.
+`SeventysixLookAndFeel` is the ring and insert alone (insert 0.88 of the knob
+radius). Two palettes: the plastic palette colours ring and skirt (default
+Black), `setMetalFinish` / HISE `knobMetal` the insert (default aluminium). The
+pointer line follows the collection rule.
+
+![Seventysix Skirted at minimum, centre and maximum](knob-seventysix-skirted.png)
+
+![Seventysix at minimum, centre and maximum](knob-seventysix.png)
 
 ## Japan construction
 

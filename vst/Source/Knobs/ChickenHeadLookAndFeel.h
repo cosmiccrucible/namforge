@@ -6,11 +6,17 @@
 
 #include "KnobColours.h"
 
-/** Chicken-head pointer knob, drawn straight-on. */
+/** Chicken-head pointer knob, drawn straight-on.
+
+    Chicken Head Skirted (`ChickenHeadSkirtedLookAndFeel`) sets the same body
+    on a round flat skirt of the same plastic, about as wide as the tail is
+    long, so the pointer reaches out past it. The skirt stays on the panel with
+    a lit edge, and the body shades it away from the light.
+*/
 class ChickenHeadLookAndFeel : public KnobLookAndFeel
 {
 public:
-    ChickenHeadLookAndFeel() = default;
+    explicit ChickenHeadLookAndFeel (bool withSkirt = false) : hasSkirt (withSkirt) {}
 
     void setPlasticColour (juce::Colour c) noexcept { plasticColour = c; }
     juce::Colour getPlasticColour() const noexcept  { return plasticColour; }
@@ -34,9 +40,15 @@ public:
         KnobDisabledLayer disabledLayer (g, slider);
 
         const auto centre = bounds.getCentre();
+        // Skirted: the skirt reaches just past the end of the tail (0.80 R),
+        // so the fatter half bounds it and the pointer runs out over the panel.
         const float R = side * 0.420f;
+        const float skirtR = R * 0.83f;
         const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+
+        if (hasSkirt)
+            drawSkirt (g, centre, skirtR, R);
 
         auto makeBody = [&] (float yOffset)
         {
@@ -80,6 +92,22 @@ public:
                 g.setColour (juce::Colours::black.withAlpha (0.030f));
                 g.fillPath (shadow);
             }
+
+            // On the skirt the body needs a clearer cast shadow, thrown away
+            // from the light, to stand off a surface of its own colour.
+            if (hasSkirt)
+            {
+                const auto away = light.unitDirectionInRotatedSpace (angle - juce::MathConstants<float>::halfPi);
+
+                for (int i = 0; i < 5; ++i)
+                {
+                    auto cast = makeBody (0.0f);
+                    const float k = R * (0.020f + 0.012f * (float) i);
+                    cast.applyTransform (juce::AffineTransform::translation (-away.x * k, -away.y * k));
+                    g.setColour (juce::Colours::black.withAlpha (light.shade (0.09f)));
+                    g.fillPath (cast);
+                }
+            }
         }
 
         // The body rotates with the control, so the light has to be brought
@@ -94,6 +122,13 @@ public:
 
             const auto body = makeBody (0.0f);
 
+            // Outline of the silhouette only: the tail, pointer and hub are
+            // separate overlapping shapes, so the stroke goes down first at
+            // double width and the fill covers its inner half, hiding the
+            // lines where the shapes overlap.
+            g.setColour (juce::Colours::black.withAlpha (0.72f));
+            g.strokePath (body, juce::PathStrokeType (juce::jmax (1.6f, R * 0.020f)));
+
             juce::ColourGradient fill (plasticLit (0.16f),
                                        localLight.x * R * 0.76f,
                                        localLight.y * R * 0.76f,
@@ -104,9 +139,6 @@ public:
             fill.addColour (0.55, plasticColour);
             g.setGradientFill (fill);
             g.fillPath (body);
-
-            g.setColour (juce::Colours::black.withAlpha (0.72f));
-            g.strokePath (body, juce::PathStrokeType (juce::jmax (0.8f, R * 0.010f)));
 
             // Satin gloss on the tail and pointer.
             juce::Graphics::ScopedSaveState clip (g);
@@ -178,6 +210,62 @@ public:
     }
 
 private:
+    /** Round flat skirt in panel space: contact shadow, soft face gradient, a
+        rounded lit edge and the body's shadow cast away from the light. */
+    void drawSkirt (juce::Graphics& g, juce::Point<float> centre, float skirtR, float R) const
+    {
+        const auto dir = light.unitDirection();
+
+        auto circle = [&centre] (float r)
+        {
+            return juce::Rectangle<float> (centre.x - r, centre.y - r, r * 2.0f, r * 2.0f);
+        };
+
+        for (int i = 4; i >= 1; --i)
+        {
+            const float grow = (float) i * skirtR * 0.018f;
+            g.setColour (juce::Colours::black.withAlpha (0.05f));
+            g.fillEllipse (light.panelRect (circle (skirtR + grow), skirtR * 0.010f, skirtR * 0.028f));
+        }
+
+        juce::Path disc;
+        disc.addEllipse (circle (skirtR));
+
+        {
+            juce::ColourGradient skirt (plasticLit (0.12f),
+                                        centre.x + dir.x * skirtR, centre.y + dir.y * skirtR,
+                                        plasticDark (0.55f),
+                                        centre.x - dir.x * skirtR, centre.y - dir.y * skirtR, false);
+            skirt.addColour (0.5, plasticDark (0.08f));
+            g.setGradientFill (skirt);
+            g.fillPath (disc);
+        }
+
+        juce::Graphics::ScopedSaveState clip (g);
+        g.reduceClipRegion (disc, {});
+
+        juce::ColourGradient edge (juce::Colours::white.withAlpha (0.30f * glossScale()),
+                                   centre.x + dir.x * skirtR, centre.y + dir.y * skirtR,
+                                   juce::Colours::black.withAlpha (light.shade (0.45f)),
+                                   centre.x - dir.x * skirtR, centre.y - dir.y * skirtR, false);
+        edge.addColour (0.38, juce::Colours::transparentBlack);
+        edge.addColour (0.62, juce::Colours::transparentBlack);
+        g.setGradientFill (edge);
+        g.drawEllipse (circle (skirtR - skirtR * 0.025f), juce::jmax (1.2f, skirtR * 0.050f));
+
+        // A soft shade round the hub, away from the light: the body stands on
+        // the skirt. (The body's own silhouette shadow follows it as it turns.)
+        for (int i = 0; i < 4; ++i)
+        {
+            const auto o = -(dir * (R * (0.03f + 0.02f * (float) i)));
+            g.setColour (juce::Colours::black.withAlpha (light.shade (0.07f)));
+            g.fillEllipse (circle (R * 0.42f).translated (o.x, o.y));
+        }
+
+        g.setColour (juce::Colours::black.withAlpha (0.45f));
+        g.drawEllipse (circle (skirtR), juce::jmax (0.7f, skirtR * 0.008f));
+    }
+
     juce::Colour plasticLit (float t) const { return plasticColour.interpolatedWith (juce::Colours::white, t); }
     juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, light.shade (t)); }
     juce::Colour indicatorColour() const { return getKnobIndicatorColour (plasticColour); }
@@ -186,5 +274,13 @@ private:
         return juce::jmap (plasticColour.getPerceivedBrightness(), 0.12f, 0.90f, 1.00f, 0.45f);
     }
 
+    bool hasSkirt;
     juce::Colour plasticColour { 0xff202020 };
+};
+
+/** Chicken Head Skirted: the chicken-head body on a round flat skirt. */
+class ChickenHeadSkirtedLookAndFeel : public ChickenHeadLookAndFeel
+{
+public:
+    ChickenHeadSkirtedLookAndFeel() : ChickenHeadLookAndFeel (true) {}
 };
