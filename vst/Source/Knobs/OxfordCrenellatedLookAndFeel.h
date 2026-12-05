@@ -7,14 +7,14 @@
 #include "KnobColours.h"
 
 /**
-    SSL 4000-style knob with a crenulated skirt: five large raised grip
+    Oxford Crenellated knob: a crenellated skirt with five large raised grip
     sections separated by narrow recessed indents, plus the coloured insert
-    and white pointer of the standard SSL model.
+    and white pointer of the standard Oxford model.
 */
-class SSLCrenulatedLookAndFeel : public KnobLookAndFeel
+class OxfordCrenellatedLookAndFeel : public KnobLookAndFeel
 {
 public:
-    SSLCrenulatedLookAndFeel() = default;
+    OxfordCrenellatedLookAndFeel() = default;
 
     void setPlasticColour (juce::Colour c) noexcept
     {
@@ -45,12 +45,11 @@ public:
 
         juce::Graphics::ScopedSaveState state (g);
 
-        if (! slider.isEnabled())
-            g.setOpacity (0.52f);
+        KnobDisabledLayer disabledLayer (g, slider);
 
         const auto centre = bounds.getCentre();
         const float R = side * 0.455f;
-        const float capR = R * 0.755f;
+        const float capR = R * 0.875f;   // outer ring about 0.12R wide
         const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
@@ -120,7 +119,7 @@ public:
             juce::ColourGradient fill (juce::Colour (0xffdeddd7),
                                        centre.x + panelLight.x * R * 0.62f,
                                        centre.y + panelLight.y * R * 0.62f,
-                                       juce::Colour (0xff777671),
+                                       light.shadeToward (juce::Colour (0xffb9b8b2), juce::Colour (0xff777671)),
                                        centre.x - panelLight.x * R * 0.62f,
                                        centre.y - panelLight.y * R * 0.62f,
                                        false);
@@ -174,7 +173,7 @@ public:
                 }
                 large.closeSubPath();
 
-                const auto shade = juce::Colour (0xff8b8a85)
+                const auto shade = light.shadeToward (juce::Colour (0xffd8d7d1), juce::Colour (0xff8b8a85))
                                        .interpolatedWith (juce::Colour (0xffd8d7d1),
                                                           0.40f + 0.46f * lit);
                 g.setColour (shade);
@@ -217,7 +216,7 @@ public:
 
         // Recessed edge around the insert.
         g.setColour (juce::Colours::black.withAlpha (0.40f));
-        g.fillEllipse (circle (capR * 1.08f).translated (0.0f, R * 0.012f));
+        g.fillEllipse (circle (capR + R * 0.035f).translated (0.0f, R * 0.012f));
 
         // Coloured insert.
         {
@@ -252,8 +251,8 @@ public:
         // White pointer line.
         {
             const float thickness = juce::jmax (1.7f, R * 0.036f);
-            const auto start = centre.getPointOnCircumference (capR * 0.08f, angle + juce::MathConstants<float>::halfPi);
-            const auto end   = centre.getPointOnCircumference (capR * 0.86f, angle + juce::MathConstants<float>::halfPi);
+            const auto start = centre.getPointOnCircumference (capR * 0.08f, angle);
+            const auto end   = centre.getPointOnCircumference (capR * 0.86f, angle);
 
             g.setColour (juce::Colours::black.withAlpha (0.28f));
             g.drawLine ({ start.translated (0.0f, thickness * 0.18f),
@@ -268,7 +267,7 @@ public:
 
 private:
     juce::Colour plasticLit (float t) const { return plasticColour.interpolatedWith (juce::Colours::white, t); }
-    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, t); }
+    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, light.shade (t)); }
 
     juce::Colour markerColour() const
     {

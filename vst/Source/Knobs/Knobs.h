@@ -2,37 +2,55 @@
 
 /** Nam Forge knob collection.
 
-    Boss family:
-        BossSkirtedLookAndFeel
-        BossLookAndFeel
+    Japan family:
+        JapanSkirtedLookAndFeel
+        JapanLookAndFeel
 
-    Neve-Basic:
-        NeveBasicLookAndFeel
+    Lancashire:
+        LancashireLookAndFeel
 
-    Neve-Marconi:
-        NeveMarconiLookAndFeel
+    Marconi:
+        MarconiLookAndFeel
 
     Classic amp knobs:
         ChickenHeadLookAndFeel
-        DaviesLookAndFeel
-        FenderLookAndFeel
-        MarshallLookAndFeel
-        RectifierLookAndFeel
+        OblongLookAndFeel
+        NumberedLookAndFeel
+        MiltonLookAndFeel
+        DomedLookAndFeel
 
     Console knobs:
-        SSLLookAndFeel
-        SSLCrenulatedLookAndFeel
-        APILookAndFeel
+        OxfordLookAndFeel
+        OxfordCrenellatedLookAndFeel
+        AmericanLookAndFeel
+
+    Other:
+        SpaceshipLookAndFeel
+        VaporwaveLookAndFeel
+        BeaconLookAndFeel
+        CoinLookAndFeel
+        ModernistLookAndFeel
+        LocketLookAndFeel
+        DimpleLookAndFeel
+        SeptoLookAndFeel, SeptoSkirtedLookAndFeel
 */
 
-#include "APILookAndFeel.h"
-#include "BossKnobs.h"
+#include "AmericanLookAndFeel.h"
+#include "BeaconLookAndFeel.h"
+#include "JapanKnobs.h"
 #include "ChickenHeadLookAndFeel.h"
-#include "DaviesLookAndFeel.h"
-#include "FenderLookAndFeel.h"
-#include "MarshallLookAndFeel.h"
-#include "NeveBasicLookAndFeel.h"
-#include "NeveMarconiLookAndFeel.h"
-#include "RectifierLookAndFeel.h"
-#include "SSLCrenulatedLookAndFeel.h"
-#include "SSLLookAndFeel.h"
+#include "CoinLookAndFeel.h"
+#include "DimpleLookAndFeel.h"
+#include "OblongLookAndFeel.h"
+#include "NumberedLookAndFeel.h"
+#include "MiltonLookAndFeel.h"
+#include "ModernistLookAndFeel.h"
+#include "LancashireLookAndFeel.h"
+#include "LocketLookAndFeel.h"
+#include "MarconiLookAndFeel.h"
+#include "DomedLookAndFeel.h"
+#include "OxfordCrenellatedLookAndFeel.h"
+#include "OxfordLookAndFeel.h"
+#include "SeptoLookAndFeel.h"
+#include "SpaceshipLookAndFeel.h"
+#include "VaporwaveLookAndFeel.h"

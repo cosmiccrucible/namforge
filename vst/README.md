@@ -69,19 +69,19 @@ This is a band-limit, not true anti-aliasing — see
 
 Guitar-style knobs (fluted body, spun-aluminium cap, high-contrast position dot,
 no numeric readout) come from the Nam Forge knob collection in
-[Source/Knobs](Source/Knobs). `BossLookAndFeel` is the default in this editor;
-`BossSkirtedLookAndFeel` is the same knob with the wide gloss skirt, and
-`NeveBasicLookAndFeel` is the straight-on fluted plastic knob with a recessed
-top, and `NeveMarconiLookAndFeel` is the straight-on Marconi knob with a pointer
+[Source/Knobs](Source/Knobs). `JapanLookAndFeel` is the default in this editor;
+`JapanSkirtedLookAndFeel` is the same knob with the wide gloss skirt, and
+`LancashireLookAndFeel` is the straight-on fluted plastic knob with a recessed
+top, and `MarconiLookAndFeel` is the straight-on Marconi knob with a pointer
 bar and no clear skirt. The classic set adds `ChickenHeadLookAndFeel`,
-`DaviesLookAndFeel`, `FenderLookAndFeel` (numbers only), `MarshallLookAndFeel`
-and `RectifierLookAndFeel`; the console set is `SSLLookAndFeel`,
-`SSLCrenulatedLookAndFeel` and `APILookAndFeel`. Every model renders axially
+`OblongLookAndFeel`, `NumberedLookAndFeel` (numbers only), `MiltonLookAndFeel`
+and `DomedLookAndFeel`; the console set is `OxfordLookAndFeel`,
+`OxfordCrenellatedLookAndFeel` and `AmericanLookAndFeel`. Every model renders axially
 (flat rack-panel view) and is lit by one fixed 135/37 light; the three-quarter
-Boss presentation was removed. Plastic colours use the modern/vintage palettes in
-[KnobColours.h](Source/Knobs/KnobColours.h); Black is the default. The Boss and
-Marshall caps have their own brushed-metal finish: aluminium, gold or black.
-`RectifierLookAndFeel` is the exception: a skirtless metal body that uses the
+Japan presentation was removed. Plastic colours use the modern/vintage palettes in
+[KnobColours.h](Source/Knobs/KnobColours.h); Black is the default. The Japan and
+Milton caps have their own brushed-metal finish: aluminium, gold or black.
+`DomedLookAndFeel` is the exception: a skirtless metal body that uses the
 metal finishes only (silver, gold, brushed black). The
 LAF scales all of its details from the slider bounds, and the editor sets the
 rotary travel to 7:30–4:30 so the dot sweeps like a physical amp knob.
@@ -104,16 +104,33 @@ max) on light and dark backgrounds. The second argument selects the model and
 the third the presentation:
 
 ```powershell
-& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\boss-red.png' boss-skirted topdown modern-red aluminium
+& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\boss-red.png' japan-skirted topdown modern-red aluminium
 & ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\boss-cream-gold.png' boss topdown vintage-cream gold
-& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\neve.png' neve-basic topdown vintage-oxblood
-& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\marconi.png' neve-marconi topdown black
+& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\neve.png' lancashire topdown vintage-oxblood
+& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\marconi.png' marconi topdown black
 & ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\fender.png' fender topdown black
-& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\rectifier-silver.png' rectifier topdown none silver
+& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\domed-silver.png' domed topdown none silver
 & ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\ssl.png' ssl topdown modern-blue
-& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\ssl-cren.png' ssl-crenulated topdown modern-blue
+& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\ssl-cren.png' oxford-crenellated topdown modern-blue
 & ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\api.png' api topdown black
+& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\spaceship.png' spaceship topdown black aluminium
+& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\vaporwave.png' vaporwave topdown modern-orange
+& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\beacon.png' beacon topdown modern-orange
+& ..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe '..\build-vst\coin.png' coin topdown none aluminium
 ```
+
+## Meter contact sheet
+
+`NamForgeMeterShot` renders every meter style and mode. The same renderer is
+compiled into HISE (`hi_tools/hi_tools/NamForgeMeters/`), so this sheet is the
+designer preview:
+
+```powershell
+& ..\build-vst\NamForgeMeterShot_artefacts\Release\NamForgeMeterShot.exe '..\namforge\docs\meter-styles.png'
+```
+
+See `namforge/docs/meter-element.md` for the designer properties and the
+`setMeterValue` API.
 
 ## Offline self-test
 

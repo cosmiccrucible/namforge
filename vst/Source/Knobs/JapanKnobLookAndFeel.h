@@ -7,21 +7,21 @@
 #include "KnobColours.h"
 
 /**
-    Shared implementation for the Boss family of knobs.
+    Shared implementation for the Japan family of knobs.
 
     The reference object is a tall, eight-lobed knob with a spun-aluminium cap
     and a white position dot. The family is deliberately parameterised rather
     than copied: derived classes choose whether the knob has the wide black
     skirt, and the same vector shading code draws every size.
 
-    Named models live in BossSkirtedLookAndFeel.h and BossLookAndFeel.h.
+    Named models live in JapanSkirtedLookAndFeel.h and JapanLookAndFeel.h.
 */
-class BossKnobLookAndFeel : public KnobLookAndFeel
+class JapanKnobLookAndFeel : public KnobLookAndFeel
 {
 public:
 
 protected:
-    explicit BossKnobLookAndFeel (bool hasSkirt)
+    explicit JapanKnobLookAndFeel (bool hasSkirt)
         : skirted (hasSkirt),
           lobeDepth (hasSkirt ? 0.072f : 0.040f),
           lobeSecond (hasSkirt ? 0.016f : 0.008f)
@@ -80,8 +80,7 @@ private:
 
         juce::Graphics::ScopedSaveState state (g);
 
-        if (! slider.isEnabled())
-            g.setOpacity (0.52f);
+        KnobDisabledLayer disabledLayer (g, slider);
 
         const float R = side * 0.475f;
         const auto centre = bounds.getCentre();
@@ -268,7 +267,7 @@ private:
             g.reduceClipRegion (bodyClip, {});
 
             auto edgeShade = grad (juce::Colours::transparentBlack, 0.0f, 0.0f,
-                                   juce::Colours::black.withAlpha (0.52f * plasticShadowScale()),
+                                   juce::Colours::black.withAlpha (light.shade (0.52f * plasticShadowScale())),
                                    bodyR * 1.02f, bodyR * 1.02f, true);
             g.setGradientFill (edgeShade);
             g.fillPath (body);
@@ -328,8 +327,29 @@ private:
         g.setColour (juce::Colours::black.withAlpha (0.60f * plasticShadowScale()));
         g.fillEllipse (light.panelRect (circle (faceR + R * 0.055f), 0.0f, R * 0.020f));
 
+        // The cap is drawn in panel space: the gradients are built from
+        // absolute panel offsets instead of being compensated per point, so
+        // the broad specular cannot travel with the body under a host that
+        // rotates the finished drawing.
         {
-            auto bezel = grad (juce::Colour (0xff505050), -faceR * 0.82f, -faceR * 0.82f,
+            juce::Graphics::ScopedSaveState panelSpace (g);
+            g.addTransform (juce::AffineTransform::rotation (-frameRotation,
+                                                             centre.x, centre.y));
+
+            auto pgrad = [&] (juce::Colour c1, float dx1, float dy1,
+                              juce::Colour c2, float dx2, float dy2, bool radial)
+            {
+                return juce::ColourGradient (c1, centre.x + dx1, centre.y + dy1,
+                                             c2, centre.x + dx2, centre.y + dy2, radial);
+            };
+
+            auto pfill = [&] (juce::Rectangle<float> r, float dx, float dy)
+            {
+                return r.translated (dx, dy);
+            };
+
+            {
+            auto bezel = pgrad (juce::Colour (0xff505050), -faceR * 0.82f, -faceR * 0.82f,
                                juce::Colour (0xff030303), faceR * 0.58f, faceR * 0.90f, true);
             g.setGradientFill (bezel);
             g.fillEllipse (circle (faceR + R * 0.035f));
@@ -341,51 +361,54 @@ private:
             faceClip.addEllipse (face);
             g.reduceClipRegion (faceClip, {});
 
-            auto metal = grad (metalColour.interpolatedWith (juce::Colours::white, 0.78f),
+            auto metal = pgrad (metalColour.interpolatedWith (juce::Colours::white, light.metalHighlight (0.78f)),
                                -faceR * 0.55f, -faceR * 0.58f,
-                               metalColour.interpolatedWith (juce::Colours::black, 0.59f),
+                               metalColour.interpolatedWith (juce::Colours::black, light.metalDark (0.59f)),
                                faceR * 0.55f, faceR * 0.70f, false);
-            metal.addColour (0.16, metalColour.interpolatedWith (juce::Colours::white, 0.54f));
-            metal.addColour (0.38, metalColour.interpolatedWith (juce::Colours::white, 0.11f));
-            metal.addColour (0.58, metalColour.interpolatedWith (juce::Colours::black, 0.15f));
-            metal.addColour (0.78, metalColour.interpolatedWith (juce::Colours::black, 0.36f));
+            metal.addColour (0.16, metalColour.interpolatedWith (juce::Colours::white, light.metalHighlight (0.54f)));
+            metal.addColour (0.38, metalColour.interpolatedWith (juce::Colours::white, light.metalHighlight (0.11f)));
+            metal.addColour (0.58, metalColour.interpolatedWith (juce::Colours::black, light.metalDark (0.15f)));
+            metal.addColour (0.78, metalColour.interpolatedWith (juce::Colours::black, light.metalDark (0.36f)));
             g.setGradientFill (metal);
             g.fillEllipse (face);
 
             // Broad upper-left key reflection, then a narrow polished streak.
             {
                 juce::Graphics::ScopedSaveState s (g);
-                g.addTransform (juce::AffineTransform::rotation (-0.58f - frameRotation,
+                g.addTransform (juce::AffineTransform::rotation (-0.58f,
                                                                  centre.x, centre.y));
 
-                auto key = grad (juce::Colours::white.withAlpha (0.34f), -faceR * 0.52f, -faceR * 0.54f,
+                auto key = pgrad (juce::Colours::white.withAlpha (light.metalHighlight (0.34f)), -faceR * 0.52f, -faceR * 0.54f,
                                  juce::Colours::transparentWhite, -faceR * 0.02f, -faceR * 0.04f, true);
                 g.setGradientFill (key);
-                g.fillEllipse (light.panelRect (circle (faceR * 0.72f),
+                g.fillEllipse (pfill (circle (faceR * 0.72f),
                                                 -faceR * 0.24f, -faceR * 0.28f));
 
-                auto streak = grad (juce::Colours::white.withAlpha (0.55f), -faceR * 0.62f, -faceR * 0.38f,
+                auto streak = pgrad (juce::Colours::white.withAlpha (light.metalHighlight (0.55f)), -faceR * 0.62f, -faceR * 0.38f,
                                     juce::Colours::transparentWhite, -faceR * 0.12f, -faceR * 0.06f, true);
                 g.setGradientFill (streak);
-                g.fillEllipse (light.panelRect (circle (faceR * 0.46f),
+                g.fillEllipse (pfill (circle (faceR * 0.46f),
                                                 -faceR * 0.28f, -faceR * 0.27f));
             }
 
             // Lower-left specular crescent and lower-right falloff.
             {
+                // Already in panel space: no host-rotation shift here.
                 juce::Path crescent;
-                arc (crescent, faceR * 0.885f, faceR * 0.885f,
-                     juce::MathConstants<float>::pi * 0.67f,
-                     juce::MathConstants<float>::pi * 1.12f);
-                g.setColour (juce::Colours::white.withAlpha (0.26f));
+                crescent.addCentredArc (centre.x, centre.y,
+                                        faceR * 0.885f, faceR * 0.885f, 0.0f,
+                                        juce::MathConstants<float>::pi * 0.67f,
+                                        juce::MathConstants<float>::pi * 1.12f, true);
+                g.setColour (juce::Colours::white.withAlpha (light.metalHighlight (0.26f)));
                 g.strokePath (crescent, juce::PathStrokeType (juce::jmax (1.5f, R * 0.035f)));
 
-                auto falloff = grad (juce::Colours::transparentBlack, 0.0f, 0.0f,
-                                     juce::Colour (0xff0e0e0d).withAlpha (0.40f),
+                auto falloff = pgrad (juce::Colours::transparentBlack, 0.0f, 0.0f,
+                                     juce::Colour (0xff0e0e0d).withAlpha (light.metalDark (0.40f)),
                                      faceR * 0.92f, faceR * 0.86f, true);
                 g.setGradientFill (falloff);
                 g.fillEllipse (face);
             }
+
 
             // Concentric brushing.
             const int rings = juce::jlimit (36, 190, (int) (faceR * 0.68f));
@@ -400,14 +423,15 @@ private:
                 g.drawEllipse (circle (rr), 0.7f);
             }
 
-            // Directional sunburst wedges.
+            // Directional sunburst wedges. The angles are panel angles here, and
+            // lightKey expects drawing-frame angles, hence the frameRotation shift.
             constexpr int wedges = 72;
             for (int i = 0; i < wedges; ++i)
             {
                 const float a0 = juce::MathConstants<float>::twoPi * (float) i / (float) wedges;
                 const float a1 = juce::MathConstants<float>::twoPi * (float) (i + 1) / (float) wedges;
                 const float am = 0.5f * (a0 + a1);
-                const float lit = lightKey (am);
+                const float lit = lightKey (am - frameRotation);
 
                 juce::Path wedge;
                 wedge.startNewSubPath (centre.x, centre.y);
@@ -417,7 +441,7 @@ private:
                               centre.y + std::sin (a1) * faceR);
                 wedge.closeSubPath();
 
-                g.setColour (juce::Colours::white.withAlpha (0.004f + 0.040f * std::pow (lit, 3.0f)));
+                g.setColour (juce::Colours::white.withAlpha (light.metalHighlight (0.004f + 0.040f * std::pow (lit, 3.0f))));
                 g.fillPath (wedge);
             }
 
@@ -426,13 +450,13 @@ private:
             for (int i = 0; i < spokes; ++i)
             {
                 const float a   = juce::MathConstants<float>::twoPi * (float) i / (float) spokes;
-                const float lit = lightKey (a);
+                const float lit = lightKey (a - frameRotation);
                 const float r0  = faceR * 0.055f;
                 const float r1  = faceR * (0.985f - 0.015f *
                                            (0.5f + 0.5f * std::sin ((float) i * 1.71f)));
                 const bool  lightSpoke = (i % 2) == 0;
                 const float alpha = lightSpoke
-                                    ? 0.014f + 0.045f * std::pow (lit, 4.0f)
+                                    ? light.metalHighlight (0.014f + 0.045f * std::pow (lit, 4.0f))
                                     : 0.008f + 0.024f * (1.0f - lit);
 
                 g.setColour ((lightSpoke ? juce::Colours::white : juce::Colours::black)
@@ -448,10 +472,12 @@ private:
             g.setColour (juce::Colours::black.withAlpha (0.10f));
             g.fillEllipse (circle (faceR * 0.075f));
 
-            auto hub = grad (juce::Colours::white.withAlpha (0.28f), -faceR * 0.03f, -faceR * 0.03f,
+            auto hub = pgrad (juce::Colours::white.withAlpha (light.metalHighlight (0.28f)), -faceR * 0.03f, -faceR * 0.03f,
                              juce::Colours::transparentWhite, faceR * 0.04f, faceR * 0.04f, true);
             g.setGradientFill (hub);
             g.fillEllipse (circle (faceR * 0.055f));
+        }
+
         }
 
         // Machined rim around the metal cap.
@@ -480,7 +506,7 @@ private:
             arc (upperChamfer, faceR * 1.004f, faceR * 1.004f,
                  juce::MathConstants<float>::pi * 0.92f,
                  juce::MathConstants<float>::pi * 1.92f);
-            g.setColour (juce::Colours::white.withAlpha (0.58f));
+            g.setColour (juce::Colours::white.withAlpha (light.metalHighlight (0.58f)));
             g.strokePath (upperChamfer, juce::PathStrokeType (juce::jmax (0.7f, R * 0.010f)));
 
             juce::Path lowerChamfer;
@@ -498,8 +524,11 @@ private:
             const float dotRadius = skirted ? R * 0.052f : bodyR * 0.040f;
             const float dotDist   = skirted ? R * 0.905f : bodyR * 0.860f;
 
-            const juce::Point<float> dotCentre (centre.x + std::cos (angle) * dotDist,
-                                                centre.y + std::sin (angle) * dotDist);
+            // JUCE measures the rotary angle clockwise from 12 o'clock, so the
+            // screen direction is angle - 90 deg.
+            const float dotAngle = angle - juce::MathConstants<float>::halfPi;
+            const juce::Point<float> dotCentre (centre.x + std::cos (dotAngle) * dotDist,
+                                                centre.y + std::sin (dotAngle) * dotDist);
 
             g.setColour (juce::Colours::black.withAlpha (0.65f));
             const auto dotShadowOffset = light.panelOffset (0.0f, R * 0.010f);
@@ -541,7 +570,7 @@ private:
     juce::Colour plasticDark (float amount) const
     {
         return plasticColour.interpolatedWith (juce::Colours::black,
-                                               amount * plasticShadowScale());
+                                               light.shade (amount * plasticShadowScale()));
     }
 
     float plasticShadowScale() const

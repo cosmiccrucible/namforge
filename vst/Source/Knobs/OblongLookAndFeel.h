@@ -7,16 +7,16 @@
 #include "KnobColours.h"
 
 /**
-    Davies 1510-style pointer knob, straight-on.
+    Oblong pointer knob, straight-on.
 
     A shallow circular base carrying a tall, tapered rectangular pointer bar.
     The white index is a stripe across the bar near its outer end. The bar is
     extruded slightly toward the viewer so its height reads in the axial view.
 */
-class DaviesLookAndFeel : public KnobLookAndFeel
+class OblongLookAndFeel : public KnobLookAndFeel
 {
 public:
-    DaviesLookAndFeel() = default;
+    OblongLookAndFeel() = default;
 
     void setPlasticColour (juce::Colour c) noexcept { plasticColour = c; }
     juce::Colour getPlasticColour() const noexcept  { return plasticColour; }
@@ -37,8 +37,7 @@ public:
 
         juce::Graphics::ScopedSaveState state (g);
 
-        if (! slider.isEnabled())
-            g.setOpacity (0.52f);
+        KnobDisabledLayer disabledLayer (g, slider);
 
         const auto centre = bounds.getCentre();
         const float R = side * 0.445f;
@@ -51,7 +50,7 @@ public:
         // Fixed light in screen space, and the same light pulled into the
         // pointer bar's rotating frame.
         const auto panelLight = light.unitDirection();
-        const auto barLight   = light.unitDirectionInRotatedSpace (angle);
+        const auto barLight   = light.unitDirectionInRotatedSpace (angle - juce::MathConstants<float>::halfPi);
 
         auto circle = [&centre] (float r)
         {
@@ -100,7 +99,7 @@ public:
             g.setGradientFill (gloss);
             g.fillEllipse (circle (R));
 
-            juce::ColourGradient bite (juce::Colours::black.withAlpha (0.30f),
+            juce::ColourGradient bite (juce::Colours::black.withAlpha (light.shade (0.30f)),
                                        centre.x + R * 0.25f,
                                        centre.y + R * 0.52f,
                                        juce::Colours::transparentBlack,
@@ -143,7 +142,7 @@ public:
         {
             const float holeAngle = juce::MathConstants<float>::pi * 0.22f;
             const auto hole = centre.getPointOnCircumference (R * 0.80f,
-                                                              holeAngle + juce::MathConstants<float>::halfPi);
+                                                              holeAngle);
             const float hr = juce::jmax (1.8f, R * 0.042f);
 
             g.setColour (juce::Colours::black.withAlpha (0.50f));
@@ -156,7 +155,7 @@ public:
         }
 
         // Pointer bar. Build it in local coordinates, then rotate into place.
-        const auto barTransform = juce::AffineTransform::rotation (angle)
+        const auto barTransform = juce::AffineTransform::rotation (angle - juce::MathConstants<float>::halfPi)
                                       .translated (centre.x, centre.y);
 
         auto makeBar = [&] (float halfLength, float halfWidth, float chamfer)
@@ -264,7 +263,7 @@ public:
 
 private:
     juce::Colour plasticLit (float t) const { return plasticColour.interpolatedWith (juce::Colours::white, t); }
-    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, t); }
+    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, light.shade (t)); }
     juce::Colour indicatorColour() const { return getKnobIndicatorColour (plasticColour); }
     float glossScale() const
     {

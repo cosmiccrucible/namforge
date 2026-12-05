@@ -4,7 +4,7 @@
 **Derived from:** the Kraken → Peavey demo, which is the reference implementation.
 **Reference source:** [../vst/Source](../vst/Source) — see
 [LedMeter.h](../vst/Source/LedMeter.h) and the
-[Boss knob library](../vst/Source/Knobs).
+[Japan knob library](../vst/Source/Knobs).
 
 ![Reference editor](ui-preview.png)
 
@@ -160,35 +160,35 @@ keeps the musical knobs on the left and the plumbing on the right.
 | Status / warning text | `0xffe8c84a` |
 | Meter bar background | `0xff101010` |
 
-### Knobs — Boss family
+### Knobs — Japan family
 
 Fluted black body, spun-aluminium cap and a white position dot, **no value
 readout**. Use the shared library in `Source/Knobs`:
 
-- `BossSkirtedLookAndFeel` — wide gloss-plastic skirt, eight-lobed body and
+- `JapanSkirtedLookAndFeel` — wide gloss-plastic skirt, eight-lobed body and
   aluminium cap (the reference reconstruction).
-- `BossLookAndFeel` — the same body and cap without the skirt; the fluted body
+- `JapanLookAndFeel` — the same body and cap without the skirt; the fluted body
   is the outer diameter and the dot sits on its black top ring.
 - Both render axially (flat rack-panel view); the perspective presentation was
   removed.
-- **The demo and the scaffold use `BossLookAndFeel` (non-skirted) by default.**
-  Use `BossSkirtedLookAndFeel` only when the wide skirt is wanted.
+- **The demo and the scaffold use `JapanLookAndFeel` (non-skirted) by default.**
+  Use `JapanSkirtedLookAndFeel` only when the wide skirt is wanted.
 - Plastic finishes come from `KnobColours.h`: modern (red, blue, green, purple,
   yellow, orange), vintage (oxblood, royal blue, sage green, grey, cream), plus
   Black and White. Black is the default.
 - The aluminium cap has its own brushed finish: aluminium, gold or black.
-- `NeveBasicLookAndFeel` is the straight-on fluted plastic knob with a recessed
+- `LancashireLookAndFeel` is the straight-on fluted plastic knob with a recessed
   top and radial pointer; it has no metal cap.
-- `NeveMarconiLookAndFeel` is the straight-on Marconi knob with a central cap
+- `MarconiLookAndFeel` is the straight-on Marconi knob with a central cap
   and pointer bar; it omits the reference object's clear skirt.
-- Classic references: `ChickenHeadLookAndFeel`, `DaviesLookAndFeel`,
-  `FenderLookAndFeel` (descending 10→1 numbers with 5 centred; no text or
-  pointer; bold white markers except on White and Cream), `MarshallLookAndFeel`
-  and `RectifierLookAndFeel`. Console additions: `SSLLookAndFeel`,
-  `SSLCrenulatedLookAndFeel` and `APILookAndFeel`.
+- Classic references: `ChickenHeadLookAndFeel`, `OblongLookAndFeel`,
+  `NumberedLookAndFeel` (descending 10→1 numbers with 5 centred; no text or
+  pointer; bold white markers except on White and Cream), `MiltonLookAndFeel`
+  and `DomedLookAndFeel`. Console additions: `OxfordLookAndFeel`,
+  `OxfordCrenellatedLookAndFeel` and `AmericanLookAndFeel`.
 - Every new knob model must ship with a full thirteen-colour contact sheet:
   Black, White, the six modern colours and the five vintage colours. The
-  **Rectifier is the exception**: it is metal-only and ships the three-finish
+  **Domed is the exception**: it is metal-only and ships the three-finish
   silver/gold/brushed-black sheet instead.
 
 Implement once and set it on the **editor** so all children inherit it. Call
@@ -208,13 +208,13 @@ Every knob with a separate pointer, dot, stripe or index must read the knob's
 - Pointer colour follows the knob **body/plinth**: warm white **`#FFF8E8`** on
   every body colour except **White** (`#E9E7E0`) and **Cream** (`#D9C9A5`),
   which use charcoal **`#1B1B1B`**. Inserts and recesses are accents and do not
-  change the pointer colour; the API body is always black, so its dot stays
+  change the pointer colour; the American body is always black, so its dot stays
   white even with a White/Cream insert.
 - Metal-surface exception: a pointer/index sitting on a metal finish is
   **black `#111111` on silver/aluminium and gold**, and **warm white `#FFF8E8`
   on brushed black**. Use a contrasting edge for legibility.
 - Shape and size may vary by model. Placement, rotation and colour may not.
-- Fender is the no-pointer exception (numbers only). Chicken-Head's body forms
+- Numbered is the no-pointer exception (numbers only). Chicken-Head's body forms
   the pointer, but its index line follows this rule.
 
 ![Pointer conformance: black, grey, sage, white and cream](pointer-conformance.png)
@@ -305,7 +305,7 @@ placeholder stages marked for replacement. Use `-Target`, `-PluginCode` or
 The checklist below is what the scaffold guarantees — use it to review a plugin
 that was not generated, or after heavy edits.
 
-- [ ] Copy `LedMeter.h`, `Knobs/` (Boss family and Neve-Basic), `FiveBandEq.h`
+- [ ] Copy `LedMeter.h`, `Knobs/` (Japan family and Lancashire), `FiveBandEq.h`
       and `SafetyFilters.h` into the new `Source/`.
 - [ ] Copy the editor shell: top row, stage panels, EQ row, bottom row,
       560 × 616.

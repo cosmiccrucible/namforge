@@ -37,6 +37,58 @@ struct KnobLight
     */
     float preRotationRadians = 0.0f;
 
+    /** Shading tuning shared by every model.
+
+        `shadowDepth` scales every dark-side term of plastic and painted faces:
+        the `plasticDark` / black-alpha amounts of body, hub and face
+        gradients. 1.0 is the original, full-strength shading; the default 0.65
+        makes the shaded half about a third shallower while the lit side stays
+        where it was. Contact shadows, outlines and pointer colours are not
+        scaled.
+
+        `metalBrightness` scales the specular highlights and key reflections of
+        every KnobMetalFinish surface (default 1.30, i.e. +30 percent) and
+        `metalContrast` scales the dark reflection bands of the same surfaces
+        (default 1.12), so the contrast between the bright and the dark bands
+        widens. Metal is deliberately NOT softened by `shadowDepth`: it reads as
+        metal through crisp highlights against darker bands. The base metal
+        colours in getKnobMetalColour are not touched.
+    */
+    static constexpr float defaultShadowDepth     = 0.65f;
+    static constexpr float defaultMetalBrightness = 1.30f;
+    static constexpr float defaultMetalContrast   = 1.12f;
+
+    float shadowDepth     = defaultShadowDepth;
+    float metalBrightness = defaultMetalBrightness;
+    float metalContrast   = defaultMetalContrast;
+
+    /** Dark-side amount (plasticDark t, black alpha) after the shadow tuning. */
+    float shade (float amount) const noexcept { return amount * shadowDepth; }
+
+    /** For faces that are drawn from fixed colours rather than from the plastic
+        colour: moves `dark` back toward `reference` (a colour from the lit or
+        middle part of the same gradient) by the shadow tuning. At
+        shadowDepth 1 the result is `dark` itself. */
+    juce::Colour shadeToward (juce::Colour reference, juce::Colour dark) const noexcept
+    {
+        return reference.interpolatedWith (dark, shadowDepth);
+    }
+
+    /** Specular / key reflection amount on metal, lifted by metalBrightness
+        but not past 0.90, so a lifted highlight stays a bright metal colour
+        and never becomes a pure white blob. Amounts already above 0.90 are
+        left as they are. */
+    float metalHighlight (float amount) const noexcept
+    {
+        return juce::jmin (juce::jmax (amount, 0.90f), amount * metalBrightness);
+    }
+
+    /** Dark reflection band amount on metal, clamped to 0..1. */
+    float metalDark (float amount) const noexcept
+    {
+        return juce::jmin (1.0f, amount * metalContrast);
+    }
+
     float screenAzimuthRadians() const noexcept
     {
         return juce::degreesToRadians (360.0f - azimuthDegrees) - preRotationRadians;
@@ -163,6 +215,38 @@ struct KnobLight
     }
 };
 
+/** Dims a knob that belongs to a disabled slider.
+
+    `Graphics::setOpacity` is lost the moment a model calls `setColour` or
+    `setGradientFill`, so the whole drawing is wrapped in one transparency layer
+    instead. The layer is ended in the destructor, so it stays balanced on every
+    return path. Declare it after the `ScopedSaveState`.
+*/
+class KnobDisabledLayer
+{
+public:
+    KnobDisabledLayer (juce::Graphics& graphics, const juce::Component& c,
+                       float opacity = 0.52f)
+        : g (graphics), active (! c.isEnabled())
+    {
+        if (active)
+            g.beginTransparencyLayer (opacity);
+    }
+
+    ~KnobDisabledLayer()
+    {
+        if (active)
+            g.endTransparencyLayer();
+    }
+
+    KnobDisabledLayer (const KnobDisabledLayer&) = delete;
+    KnobDisabledLayer& operator= (const KnobDisabledLayer&) = delete;
+
+private:
+    juce::Graphics& g;
+    bool active;
+};
+
 /** Common base for every Nam Forge knob look-and-feel.
 
     It owns the single KnobLight, so a host can set the light or compensate for
@@ -192,11 +276,22 @@ public:
 
     float getLightPreRotation() const noexcept { return light.preRotationRadians; }
 
+    /** Dark-side shading scale, 1 = original strength (default 0.65). */
+    void setShadowDepth (float depth) noexcept { light.shadowDepth = depth; }
+    float getShadowDepth() const noexcept      { return light.shadowDepth; }
+
+    /** Metal highlight and dark-band scales (defaults 1.30 and 1.12). */
+    void setMetalLighting (float brightness, float contrast) noexcept
+    {
+        light.metalBrightness = brightness;
+        light.metalContrast   = contrast;
+    }
+
 protected:
     KnobLight light;
 };
 
-/** Named plastic finishes for the Boss knob library.
+/** Named plastic finishes for the knob library.
 
     Each palette is a curated set of moulded-plastic colours. Black and white
     are common to both, so a selector usually presents them as a separate

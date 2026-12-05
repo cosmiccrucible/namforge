@@ -1,10 +1,10 @@
-# Rectifier knob
+# Domed knob
 
-The Rectifier is the skirtless metal knob in the classic set. It deliberately
+The Domed is the skirtless metal knob in the classic set. It deliberately
 does **not** use the plastic palette: the whole body is brushed metal and the
 palette is the metal finish set.
 
-![Rectifier metal finishes](rectifier-metal-palette.png)
+![Domed metal finishes](domed-metal-palette.png)
 
 ## Design
 
@@ -22,10 +22,10 @@ palette is the metal finish set.
 
 ## Code
 
-[`RectifierLookAndFeel.h`](../vst/Source/Knobs/RectifierLookAndFeel.h):
+[`DomedLookAndFeel.h`](../vst/Source/Knobs/DomedLookAndFeel.h):
 
 ```cpp
-RectifierLookAndFeel knob;
+DomedLookAndFeel knob;
 knob.setMetalFinish (KnobMetalFinish::gold);   // aluminium | gold | black
 // or an arbitrary base metal colour:
 knob.setMetalColour (juce::Colour (0xffb8b8b8));
@@ -36,13 +36,13 @@ The class intentionally has no `setPlasticFinish`/`setPlasticColour` API.
 ## Rendering
 
 `NamForgeKnobShot` takes the metal finish in the last argument; the plastic
-finish argument is ignored for Rectifier (use `none` as a placeholder):
+finish argument is ignored for Domed (use `none` as a placeholder):
 
 ```powershell
 $exe = '..\build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe'
-& $exe '..\build-vst\rectifier-silver.png' rectifier topdown none silver
-& $exe '..\build-vst\rectifier-gold.png'   rectifier topdown none gold
-& $exe '..\build-vst\rectifier-black.png'  rectifier topdown none black
+& $exe '..\build-vst\domed-silver.png' domed topdown none silver
+& $exe '..\build-vst\domed-gold.png'   domed topdown none gold
+& $exe '..\build-vst\domed-black.png'  domed topdown none black
 ```
 
 Each image shows the knob at minimum, centre and maximum. The palette sheet

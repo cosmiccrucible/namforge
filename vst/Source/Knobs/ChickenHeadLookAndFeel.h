@@ -31,8 +31,7 @@ public:
 
         juce::Graphics::ScopedSaveState state (g);
 
-        if (! slider.isEnabled())
-            g.setOpacity (0.52f);
+        KnobDisabledLayer disabledLayer (g, slider);
 
         const auto centre = bounds.getCentre();
         const float R = side * 0.420f;
@@ -64,27 +63,33 @@ public:
             return p;
         };
 
-        // Soft ambient shadow under the whole pointer.
+        // Contact shadow: the body silhouette offset down the panel. It is drawn
+        // inside the body's rotated frame so it follows the pointer, but the
+        // offset itself is taken in panel space so it stays under the knob.
         {
+            juce::Graphics::ScopedSaveState rotated (g);
+            g.addTransform (juce::AffineTransform::rotation (angle - juce::MathConstants<float>::halfPi)
+                                .translated (centre.x, centre.y));
+
+            auto shadow = makeBody (0.0f);
+            const auto offset = light.panelOffset (0.0f, R * 0.050f);
+            shadow.applyTransform (juce::AffineTransform::translation (offset.x, offset.y));
+
             for (int i = 3; i >= 1; --i)
             {
-                const float grow = (float) i * R * 0.018f;
-                g.setColour (juce::Colours::black.withAlpha (0.022f));
-                g.fillEllipse (juce::Rectangle<float> (centre.x - R * 0.68f - grow,
-                                                       centre.y - R * 0.23f + R * 0.035f - grow * 0.5f,
-                                                       R * 1.36f + grow * 2.0f,
-                                                       R * 0.46f + grow));
+                g.setColour (juce::Colours::black.withAlpha (0.030f));
+                g.fillPath (shadow);
             }
         }
 
         // The body rotates with the control, so the light has to be brought
         // into the body's local frame. Without this the broad highlight travels
         // around with the knob instead of staying upper-left.
-        const auto localLight = light.unitDirectionInRotatedSpace (angle);
+        const auto localLight = light.unitDirectionInRotatedSpace (angle - juce::MathConstants<float>::halfPi);
 
         {
             juce::Graphics::ScopedSaveState rotated (g);
-            g.addTransform (juce::AffineTransform::rotation (angle)
+            g.addTransform (juce::AffineTransform::rotation (angle - juce::MathConstants<float>::halfPi)
                                 .translated (centre.x, centre.y));
 
             const auto body = makeBody (0.0f);
@@ -123,7 +128,7 @@ public:
         // Raised hub.
         {
             juce::Graphics::ScopedSaveState rotated (g);
-            g.addTransform (juce::AffineTransform::rotation (angle)
+            g.addTransform (juce::AffineTransform::rotation (angle - juce::MathConstants<float>::halfPi)
                                 .translated (centre.x, centre.y));
 
             const auto hub = juce::Rectangle<float> (-0.34f * R, -0.34f * R,
@@ -153,7 +158,7 @@ public:
         // White index line near the pointer tip.
         {
             juce::Graphics::ScopedSaveState rotated (g);
-            g.addTransform (juce::AffineTransform::rotation (angle)
+            g.addTransform (juce::AffineTransform::rotation (angle - juce::MathConstants<float>::halfPi)
                                 .translated (centre.x, centre.y));
 
             const float thickness = juce::jmax (1.8f, R * 0.045f);
@@ -174,7 +179,7 @@ public:
 
 private:
     juce::Colour plasticLit (float t) const { return plasticColour.interpolatedWith (juce::Colours::white, t); }
-    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, t); }
+    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, light.shade (t)); }
     juce::Colour indicatorColour() const { return getKnobIndicatorColour (plasticColour); }
     float glossScale() const
     {

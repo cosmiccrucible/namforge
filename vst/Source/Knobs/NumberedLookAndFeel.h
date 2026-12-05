@@ -6,11 +6,11 @@
 
 #include "KnobColours.h"
 
-/** Fender-style numbered skirt knob, straight-on, without the text labels. */
-class FenderLookAndFeel : public KnobLookAndFeel
+/** Numbered knob: a numbered skirt knob, straight-on, without text labels. */
+class NumberedLookAndFeel : public KnobLookAndFeel
 {
 public:
-    FenderLookAndFeel() = default;
+    NumberedLookAndFeel() = default;
 
     void setPlasticColour (juce::Colour c) noexcept
     {
@@ -41,8 +41,7 @@ public:
 
         juce::Graphics::ScopedSaveState state (g);
 
-        if (! slider.isEnabled())
-            g.setOpacity (0.52f);
+        KnobDisabledLayer disabledLayer (g, slider);
 
         const auto centre = bounds.getCentre();
         const float R = side * 0.465f;
@@ -155,8 +154,8 @@ public:
         // numbers fill the full radial width of the skirt.
         {
             const float skirtWidth = R - topR;
-            const float numberR = R * 0.795f;
-            const float fontSize = juce::jmax (8.0f, skirtWidth * 1.08f);
+            const float numberR = R * 0.832f;   // outer part of the skirt, clear of the top ring
+            const float fontSize = juce::jmax (8.0f, skirtWidth * 0.96f);
             juce::Font font (juce::FontOptions (fontSize).withStyle ("Bold"));
             font = font.boldened();
             g.setFont (font);
@@ -181,8 +180,8 @@ public:
                     ? (float) (10 - label) * outerStep
                     : halfSweep + (float) (5 - label) * innerStep;
                 const float a = rotaryStartAngle + offset;
-                const float topAngle = a + juce::MathConstants<float>::halfPi;
-                const float radius = (label == 10) ? R * 0.760f : numberR;
+                const float topAngle = a;
+                const float radius = numberR;
                 const auto p = centre.getPointOnCircumference (radius, topAngle);
 
                 juce::Graphics::ScopedSaveState rotatedNumber (g);
@@ -219,7 +218,7 @@ public:
 
 private:
     juce::Colour plasticLit (float t) const { return plasticColour.interpolatedWith (juce::Colours::white, t); }
-    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, t); }
+    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, light.shade (t)); }
     juce::Colour markerColour() const
     {
         return darkMarkers ? juce::Colour (0xff1b1b1b)

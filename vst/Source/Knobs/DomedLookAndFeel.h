@@ -6,17 +6,17 @@
 
 #include "KnobColours.h"
 
-/** Rectifier-style skirtless metal knob with a large position pointer.
+/** Domed knob: a skirtless metal knob with a large position pointer.
 
-    Unlike the other classic knobs, the Rectifier has no plastic skirt or grip:
+    Unlike the other classic knobs, the Domed knob has no plastic skirt or grip:
     the whole body is brushed metal. Its palette is the metal finish set
     (aluminium/silver, gold, brushed black), and a large tapered pointer runs
     from the hub to the rim so the knob position is unambiguous.
 */
-class RectifierLookAndFeel : public KnobLookAndFeel
+class DomedLookAndFeel : public KnobLookAndFeel
 {
 public:
-    RectifierLookAndFeel() = default;
+    DomedLookAndFeel() = default;
 
     void setMetalColour (juce::Colour c) noexcept { metalColour = c; }
     juce::Colour getMetalColour() const noexcept  { return metalColour; }
@@ -44,13 +44,11 @@ public:
 
         juce::Graphics::ScopedSaveState state (g);
 
-        if (! slider.isEnabled())
-            g.setOpacity (0.52f);
+        KnobDisabledLayer disabledLayer (g, slider);
 
         const auto centre = bounds.getCentre();
         const float R = side * 0.460f;          // full body radius; no skirt
-        const float topR = R * 0.800f;          // brushed top face
-        const auto angle = rotaryStartAngle
+                const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
         const auto panelLight = light.unitDirection();
@@ -85,27 +83,27 @@ public:
             g.fillEllipse (circle (R));
         }
 
-        // Main metal body.
+        // Main metal body: one dome. A radial gradient centred toward the
+        // light gives a soft hotspot that rolls off to the edge.
+        const float domeR = R * 0.955f;
         {
-            juce::ColourGradient body (metalLight (0.42f),
-                                       centre.x + panelLight.x * R * 0.60f,
-                                       centre.y + panelLight.y * R * 0.60f,
-                                       metalDark (0.58f),
-                                       centre.x - panelLight.x * R * 0.60f,
-                                       centre.y - panelLight.y * R * 0.60f,
-                                       false);
-            body.addColour (0.26, metalLight (0.18f));
-            body.addColour (0.55, metalColour);
-            body.addColour (0.82, metalDark (0.26f));
-            g.setGradientFill (body);
-            g.fillEllipse (circle (R * 0.945f));
+            const auto hot = centre + panelLight * (domeR * 0.38f);
+            juce::ColourGradient dome (metalLight (0.62f), hot.x, hot.y,
+                                       metalDark (0.62f),
+                                       hot.x + domeR * 1.38f, hot.y,
+                                       true);
+            dome.addColour (0.18, metalLight (0.40f));
+            dome.addColour (0.45, metalLight (0.08f));
+            dome.addColour (0.70, metalDark (0.22f));
+            g.setGradientFill (dome);
+            g.fillEllipse (circle (domeR));
         }
 
         // Concentric brushing and radial grain, clipped to the body.
         {
             juce::Graphics::ScopedSaveState clip (g);
             juce::Path clipPath;
-            clipPath.addEllipse (circle (R * 0.94f));
+            clipPath.addEllipse (circle (domeR));
             g.reduceClipRegion (clipPath, {});
 
             const int rings = juce::jlimit (40, 180, (int) (R * 0.55f));
@@ -124,7 +122,7 @@ public:
                               * (float) i / 120.0f;
                 const float lit = light.key (a);
                 g.setColour (juce::Colours::white.withAlpha (
-                    0.008f + 0.034f * std::pow (lit, 4.0f)));
+                    light.metalHighlight (0.008f + 0.034f * std::pow (lit, 4.0f))));
                 g.drawLine (centre.x + std::cos (a) * R * 0.05f,
                             centre.y + std::sin (a) * R * 0.05f,
                             centre.x + std::cos (a) * R * 0.93f,
@@ -133,24 +131,18 @@ public:
             }
         }
 
-        // Raised top face, slightly brighter than the body.
+        // Rim falloff: the dome curves away near its edge on every side.
         {
-            juce::ColourGradient top (metalLight (0.48f),
-                                      centre.x + panelLight.x * topR * 0.62f,
-                                      centre.y + panelLight.y * topR * 0.62f,
-                                      metalDark (0.44f),
-                                      centre.x - panelLight.x * topR * 0.62f,
-                                      centre.y - panelLight.y * topR * 0.62f,
-                                      false);
-            top.addColour (0.28, metalLight (0.22f));
-            top.addColour (0.62, metalColour);
-            top.addColour (0.88, metalDark (0.18f));
-            g.setGradientFill (top);
-            g.fillEllipse (circle (topR));
+            juce::ColourGradient edge (juce::Colours::transparentBlack, centre.x, centre.y,
+                                       juce::Colours::black.withAlpha (light.shade (0.30f)),
+                                       centre.x + domeR, centre.y, true);
+            edge.addColour (0.72, juce::Colours::transparentBlack);
+            g.setGradientFill (edge);
+            g.fillEllipse (circle (domeR));
         }
 
-        g.setColour (juce::Colours::black.withAlpha (0.30f));
-        g.drawEllipse (circle (topR), juce::jmax (0.8f, R * 0.009f));
+        g.setColour (juce::Colours::black.withAlpha (0.28f));
+        g.drawEllipse (circle (domeR), juce::jmax (0.7f, R * 0.007f));
 
         g.setColour (juce::Colours::black.withAlpha (0.55f));
         g.drawEllipse (circle (R), juce::jmax (0.9f, R * 0.010f));
@@ -162,12 +154,12 @@ public:
 private:
     juce::Colour metalLight (float t) const
     {
-        return metalColour.interpolatedWith (juce::Colours::white, t);
+        return metalColour.interpolatedWith (juce::Colours::white, light.metalHighlight (t));
     }
 
     juce::Colour metalDark (float t) const
     {
-        return metalColour.interpolatedWith (juce::Colours::black, t);
+        return metalColour.interpolatedWith (juce::Colours::black, light.metalDark (t));
     }
 
     void drawIndicator (juce::Graphics& g,
@@ -175,7 +167,7 @@ private:
                         float R,
                         float angle) const
     {
-        const float indicatorAngle = angle + juce::MathConstants<float>::halfPi;
+        const float indicatorAngle = angle;
         const auto dotCentre = centre.getPointOnCircumference (R * 0.70f, indicatorAngle);
         const float dotR = juce::jmax (7.0f, R * 0.095f);
         const auto panelLight = light.unitDirection();

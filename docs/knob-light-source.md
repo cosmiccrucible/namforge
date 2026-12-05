@@ -9,29 +9,29 @@ Status: **implemented for the whole collection** in
 - `KnobLight` in `KnobColours.h` is the single description of the light:
   Photoshop azimuth 135 deg (upper-left), altitude 37 deg.
 - Every model derives its diffuse, specular, gradient and rim terms from it:
-  Boss, Boss Skirted, Neve-Basic, Neve-Marconi, Chicken-Head, Davies, Fender,
-  Marshall, Rectifier, SSL 4000, SSL Crenulated and API 500.
+  Japan, Japan Skirted, Lancashire, Marconi, Chicken-Head, Oblong, Numbered,
+  Milton, Domed, Oxford, Oxford Crenellated and American.
 - `setLightSourceDegrees (azimuth, altitude)` exists on every model for a plugin
   that has to match a lit background.
 - The geometry may rotate; the light does not. Parts drawn inside a rotated
-  transform (Chicken-Head body and hub, Davies pointer bar, Neve-Marconi pointer
+  transform (Chicken-Head body and hub, Oblong pointer bar, Marconi pointer
   bar) convert the light into their local frame with
   `light.unitDirectionInRotatedSpace (angle)`.
-- Hand-placed shading (Boss cap gloss, rim arcs, skirts) uses
+- Hand-placed shading (Japan cap gloss, rim arcs, skirts) uses
   `light.panelPoint()`, `light.panelRect()` and the arc shift, so it does not
   rotate when a host rotates the drawing.
-- The three-quarter Boss presentation was removed; both Boss models are axial.
+- The three-quarter Japan presentation was removed; both Japan models are axial.
 - The VST template copy and the knob READMEs were synchronized.
 - `NamForgeKnobShot` accepts a comma-separated position list, so the light can
   be checked at angles that are not multiples of 45 deg.
 
-Evidence: [light-check.png](light-check.png) (Boss Skirted, 0 / 0.5 / 1) and
+Evidence: [light-check.png](light-check.png) (Japan Skirted, 0 / 0.5 / 1) and
 [light-check-rotating.png](light-check-rotating.png) (the three rotating-body
 models at 0.12 / 0.27 / 0.41, where a moving highlight is unmistakable).
 
 ## Why this was needed
 
-The original Boss renderer used several hardcoded light angles (roughly
+The original Japan renderer used several hardcoded light angles (roughly
 lower-left):
 
 - diffuse: `cos(a - 2.45f)`
@@ -43,8 +43,8 @@ lower-left):
 
 Those are not one light source, and they are lower-left while the panel light is
 upper-left. The other models carried their own variants (`cos(a - 2.35f)` in the
-API lobes, Fender knurling and SSL segments, `cos(a + 2.25f)` in the Marshall and
-Rectifier grain).
+American lobes, Numbered knurling and Oxford segments, `cos(a + 2.25f)` in the Milton and
+Domed grain).
 
 The rotating-body models were worse than inconsistent: their body gradients were
 expressed in the body's own coordinates, so the highlight travelled around with
@@ -168,16 +168,16 @@ If the highlight itself moves with the knob, the light is being rotated by the
 knob angle; that is not a fixed light source. Quadrant brightness of the inner
 2/3 of the render is a quick numeric check: `ul` must be the brightest quadrant
 and `lr` the darkest (measured on the current renders: Chicken-Head 190 / 143,
-Davies 59 / 16).
+Oblong 59 / 16).
 
 ## HISE
 
 The `hise-engine` fork compiles these headers from
 `hi_tools/hi_tools/NamForgeKnobs`. The copies were stale (they still had the
-original lower-left Boss constants), which is why the HISE UI designer showed
+original lower-left Japan constants), which is why the HISE UI designer showed
 different lighting from the VST. They are now synchronized; the only deliberate
 differences are ASCII-only text and the older `juce::Font` constructor in
-`FenderLookAndFeel.h`, both required by the fork.
+`NumberedLookAndFeel.h`, both required by the fork.
 
 The HISE side also rotates the **whole drawing**, not just the pointer:
 `namforge::RotatingLookAndFeel` in `NamForgeKnobs.h` draws the inner LAF at the
@@ -199,7 +199,7 @@ hand rather than by the light uses the same compensation:
 - juce arcs: shifted back by the rotation, because arcs start at 12 o'clock.
 
 With a zero pre-rotation all of these return their arguments unchanged, so the
-VST output is identical (verified by a byte-identical render). Boss, whose cap
+VST output is identical (verified by a byte-identical render). Japan, whose cap
 gloss and rim arcs are hand-placed rather than derived, uses a local `grad()` /
 `arc()` pair built on those helpers.
 
@@ -209,10 +209,10 @@ That sheet is the engine copies drawn through `namforge::createLookAndFeel`, i.e
 the designer path, at both extremes. The body texture (flutes, lobes, numbers) is
 what rotates; the light, the gloss and the shadows stay put.
 
-The three-quarter ("perspective") Boss presentation was removed with this change:
+The three-quarter ("perspective") Japan presentation was removed with this change:
 it was a whole separate renderer, it orbited the component centre under the HISE
 wrapper because its geometry is off-centre, and one axial set is easier to keep
-consistent. `Boss`, `Boss Skirted` and the other ten models all render axially.
+consistent. `Japan`, `Japan Skirted` and the other ten models all render axially.
 
 The maintainer rebuilds HISE; this repository cannot. After the rebuild, set a
 `ScriptSlider` to any `knobModel` and check that the highlight sits upper-left in

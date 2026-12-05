@@ -3,7 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "LedMeter.h"
-#include "Knobs/BossLookAndFeel.h"
+#include "Knobs/JapanLookAndFeel.h"
 #include "PluginProcessor.h"
 
 class NamForgeKrakenDemoAudioProcessorEditor : public juce::AudioProcessorEditor,
@@ -21,7 +21,7 @@ private:
     void configureKnob (juce::Slider&, juce::Label&, const juce::String& text);
 
     // Declared first so it outlives every slider that inherits it.
-    BossLookAndFeel knobLaf;
+    JapanLookAndFeel knobLaf;
 
     NamForgeKrakenDemoAudioProcessor& proc;
 

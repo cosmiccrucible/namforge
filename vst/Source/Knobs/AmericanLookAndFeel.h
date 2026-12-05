@@ -6,11 +6,11 @@
 
 #include "KnobColours.h"
 
-/** API 500-style knob: black four-lobed body with a coloured insert and a Boss-style position dot. */
-class APILookAndFeel : public KnobLookAndFeel
+/** American knob: black four-lobed body with a coloured insert and a Japan-style position dot. */
+class AmericanLookAndFeel : public KnobLookAndFeel
 {
 public:
-    APILookAndFeel() = default;
+    AmericanLookAndFeel() = default;
 
     void setPlasticColour (juce::Colour c) noexcept { plasticColour = c; }
 
@@ -36,8 +36,7 @@ public:
 
         juce::Graphics::ScopedSaveState state (g);
 
-        if (! slider.isEnabled())
-            g.setOpacity (0.52f);
+        KnobDisabledLayer disabledLayer (g, slider);
 
         const auto centre = bounds.getCentre();
         const float R = side * 0.455f;
@@ -94,7 +93,7 @@ public:
             juce::ColourGradient fill (juce::Colour (0xff4a4a4a),
                                        centre.x + panelLight.x * R * 0.62f,
                                        centre.y + panelLight.y * R * 0.62f,
-                                       juce::Colour (0xff030303),
+                                       light.shadeToward (juce::Colour (0xff1a1a1a), juce::Colour (0xff030303)),
                                        centre.x - panelLight.x * R * 0.60f,
                                        centre.y - panelLight.y * R * 0.60f,
                                        false);
@@ -171,13 +170,13 @@ public:
             g.strokePath (highlight, juce::PathStrokeType (juce::jmax (0.7f, R * 0.008f)));
         }
 
-        // Boss-style position dot: white/charcoal gradient, shadow and specular
+        // Japan-style position dot: white/charcoal gradient, shadow and specular
         // highlight, placed on the knob angle so it reads the actual position.
         {
             const float dotRadius = juce::jmax (3.5f, R * 0.060f);
             const float dotDist   = R * 0.905f;
             const auto dotCentre = centre.getPointOnCircumference (
-                dotDist, angle + juce::MathConstants<float>::halfPi);
+                dotDist, angle);
 
             g.setColour (juce::Colours::black.withAlpha (0.65f));
             g.fillEllipse (juce::Rectangle<float> (dotRadius * 2.32f,
@@ -208,7 +207,7 @@ public:
 
 private:
     juce::Colour plasticLit (float t) const { return plasticColour.interpolatedWith (juce::Colours::white, t); }
-    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, t); }
+    juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, light.shade (t)); }
 
     juce::Colour plasticColour { 0xff2f6fb5 };
 };

@@ -138,6 +138,13 @@ juce_add_console_app(NamForgeKnobShot PRODUCT_NAME "NamForgeKnobShot")
 
 target_sources(NamForgeKnobShot PRIVATE
     Source/KnobShot.cpp
+    Source/EngineKnobBridge.cpp
+)
+
+# The bridge renders through the HISE copy of the knob library, so the shot tool
+# can reproduce what the designer draws (namforge::RotatingLookAndFeel).
+target_include_directories(NamForgeKnobShot PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../hise-engine/hi_tools"
 )
 
 target_compile_definitions(NamForgeKnobShot PRIVATE
@@ -146,6 +153,32 @@ target_compile_definitions(NamForgeKnobShot PRIVATE
 )
 
 target_link_libraries(NamForgeKnobShot
+    PRIVATE
+        juce::juce_gui_basics
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags
+)
+
+# Meter contact sheet: one row per style, one column per mode. This also keeps
+# the shared renderer compiling outside HISE, so the designer element and the
+# VST cannot drift.
+juce_add_console_app(NamForgeMeterShot PRODUCT_NAME "NamForgeMeterShot")
+
+target_sources(NamForgeMeterShot PRIVATE
+    Source/MeterShot.cpp
+)
+
+target_include_directories(NamForgeMeterShot PRIVATE
+    Source
+)
+
+target_compile_definitions(NamForgeMeterShot PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+)
+
+target_link_libraries(NamForgeMeterShot
     PRIVATE
         juce::juce_gui_basics
     PUBLIC

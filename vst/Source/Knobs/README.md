@@ -3,22 +3,35 @@
 Vector JUCE LookAndFeel models. No images or fonts, and every dimension scales
 from the slider bounds.
 
+The model and class names are generic and carry no trade marks. HISE also
+accepts the older model names (Boss, Neve Basic, SSL, Rectifier, Davies, ...)
+as aliases, so saved projects still load.
+
 | Model | Class | Description |
 |---|---|---|
-| Boss Skirted | `BossSkirtedLookAndFeel` | Fluted body on a wide gloss-black skirt; the axial rack-panel view. |
-| Boss | `BossLookAndFeel` | The same body and spun-aluminium cap without the skirt. Axial view only. |
-| Neve-Basic | `NeveBasicLookAndFeel` | Tall straight-sided knob with twenty fine flutes, a raised rim, a recessed top and a radial pointer. Straight-on view. |
-| Neve-Marconi | `NeveMarconiLookAndFeel` | Dark Marconi cap with a recessed centre and a wide pointer bar. No clear skirt or outer base. Straight-on view. |
+| Japan Skirted | `JapanSkirtedLookAndFeel` | Fluted body on a wide gloss-black skirt; the axial rack-panel view. |
+| Japan | `JapanLookAndFeel` | The same body and spun-aluminium cap without the skirt. Axial view only. |
+| Lancashire | `LancashireLookAndFeel` | Soft satin fluted knob: eighteen rounded flutes, a flat rim, a shallow recessed top and a radial pointer. Straight-on view. |
+| Marconi | `MarconiLookAndFeel` | Dished plastic disc with two tapered wings and an index inlay along the pointer wing. Straight-on view. |
 | Chicken-Head | `ChickenHeadLookAndFeel` | Asymmetric pointer knob with a wide tail, tapered pointer and raised hub. Straight-on view. |
-| Davies | `DaviesLookAndFeel` | Circular base with a raised rectangular pointer bar, a longitudinal white pointer stripe at its outer end, and a set-screw hole. Straight-on view. |
-| Fender | `FenderLookAndFeel` | Two-tier skirt knob with large, full-height numbers descending 10→1 left to right, with 5 at top centre. No pointer; text labels omitted. Numbers are white except on White and Cream. Straight-on view. |
-| Marshall | `MarshallLookAndFeel` | Fluted black body with a spun-metal cap; pointer black on silver/gold, white on brushed black. Straight-on view. |
-| Rectifier | `RectifierLookAndFeel` | Skirtless brushed-metal body with a large dot indicator; metal palette only (silver, gold, brushed black). Straight-on view. |
-| SSL 4000 | `SSLLookAndFeel` | Thin segmented grey ring with a coloured insert and white pointer. Straight-on view. |
-| SSL Crenulated | `SSLCrenulatedLookAndFeel` | SSL body with five large raised grip sections separated by narrow recessed indents. Straight-on view. |
-| API 500 | `APILookAndFeel` | Black four-lobed body, one lobe larger, with a coloured insert and a Boss-style white position dot. Straight-on view. |
+| Oblong | `OblongLookAndFeel` | Circular base with a raised rectangular pointer bar, a longitudinal white pointer stripe at its outer end, and a set-screw hole. Straight-on view. |
+| Numbered | `NumberedLookAndFeel` | Two-tier skirt knob with large numbers near the outer edge descending 10→1 left to right, with 5 at top centre. No pointer; text labels omitted. Numbers are white except on White and Cream. Straight-on view. |
+| Milton | `MiltonLookAndFeel` | Fluted black case with a flat shoulder and a steep wall, and a spun-metal cap; pointer black on silver/gold, white on brushed black. Straight-on view. |
+| Domed | `DomedLookAndFeel` | Skirtless domed brushed-metal body with a large dot indicator; metal palette only (silver, gold, brushed black). Straight-on view. |
+| Oxford | `OxfordLookAndFeel` | Thin segmented grey ring with a coloured insert and white pointer. Straight-on view. |
+| Oxford Crenellated | `OxfordCrenellatedLookAndFeel` | Oxford body with five large raised grip sections separated by narrow recessed indents. Straight-on view. |
+| American | `AmericanLookAndFeel` | Black four-lobed body, one lobe larger, with a coloured insert and a Japan-style white position dot. Straight-on view. |
+| Spaceship | `SpaceshipLookAndFeel` | Brushed metal core, black knurled ring, metal skirt with a black triangular pointer. |
+| Vaporwave | `VaporwaveLookAndFeel` | Flat recessed plastic disc in a dark bevelled bezel (0.10 of the radius) with a straight bar pointer; plastic finish only. |
+| Beacon | `BeaconLookAndFeel` | All-black plastic knob: beaded skirt, raised domed cap and a straight rectangular pointer. The palette colours the POINTER, not the body (default Modern Orange; warm white on Black). |
+| Coin | `CoinLookAndFeel` | One-piece metal knob with a 24-bead scalloped edge, flat face and a straight bar pointer; metal finish only (aluminium, gold, brushed black), `knobFinish` is ignored. |
+| Modernist | `ModernistLookAndFeel` | Flat plain plastic disc with a thin rounded edge and a square-ended bar pointer; plastic palette (default Modern Orange). |
+| Locket | `LocketLookAndFeel` | Glossy black body with a short pointer tab and a white line along it, carrying a large raised cap in the plastic palette (default Modern Orange). |
+| Dimple | `DimpleLookAndFeel` | Plain round brushed-metal knob whose pointer is a shallow circular dimple near the edge; metal finish only (aluminium, gold, brushed black), `knobFinish` is ignored. |
+| Septo | `SeptoLookAndFeel` | Glossy seven-lobed plastic body: steep lobed flanks, a softly domed top with a gloss line along its edge, and an inlaid pointer bar from a lobe crest toward the centre; plastic palette (default Black). |
+| Septo Skirted | `SeptoSkirtedLookAndFeel` | The Septo body on a round flat skirt of the same plastic. |
 
-The two Boss models derive from `BossKnobLookAndFeel`, which owns the shared
+The two Japan models derive from `JapanKnobLookAndFeel`, which owns the shared
 renderer. A model only chooses the `skirted` flag; shading, fluting, cap
 brushing and the position dot stay consistent by construction.
 
@@ -32,8 +45,8 @@ converts to screen space (y down) internally.
 - Diffuse, specular, gradient and rim terms all derive from `light.key()`,
   `light.spec()`, `light.litPoint()`/`shadedPoint()` and `KnobLight::toArcAngle()`.
 - Nothing derives a light angle from a knob position.
-- A part that rotates with the control (the Chicken-Head body, the Davies and
-  Neve-Marconi pointer bars) asks for `light.unitDirectionInRotatedSpace (angle)`,
+- A part that rotates with the control (the Chicken-Head body, the Oblong
+  pointer bar) asks for `light.unitDirectionInRotatedSpace (angle)`,
   so the highlight stays upper-left while the part turns.
 - Every model exposes `setLightSourceDegrees (azimuth, altitude)` if a plugin
   needs to match a lit background image.
@@ -45,31 +58,48 @@ Do not add a new hardcoded `cos (a - 2.35f)` style constant; add the term from
 `KnobLight` instead, or the highlight will drift with the body and disagree with
 the rest of the collection.
 
+### Shadow and metal tuning
 
-## Neve-Basic
+`KnobLight` also carries three shared amounts that every model reads:
 
-`NeveBasicLookAndFeel` is intentionally axial only: the straight-on view shows
-the scalloped fluted edge, the recessed top and the pointer. It has no metal cap.
+| Member | Default | Effect |
+|---|---|---|
+| `shadowDepth` | 0.65 | Depth of the dark side of plastic faces, hubs and bodies (`light.shade()`). 1 is the original, harder look. Contact shadows, outlines and pointers are not affected. |
+| `metalBrightness` | 1.30 | Lift for metal key reflections and speculars (`light.metalHighlight()`), never past 0.90. |
+| `metalContrast` | 1.12 | Depth of the dark reflection bands on metal (`light.metalDark()`). |
+
+Per instance: `laf.setShadowDepth (0.8f)` and `laf.setMetalLighting (1.3f, 1.12f)`.
+
+A disabled slider is drawn through `KnobDisabledLayer`, a transparency layer at
+52 %. Do not use `g.setOpacity` for this: the next `setColour` or gradient fill
+replaces the opacity, so the knob would not dim.
+
+
+## Lancashire
+
+`LancashireLookAndFeel` is intentionally axial only: the straight-on view shows
+the softly scalloped fluted edge, the shallow recessed top and the pointer. It
+has no metal cap.
 It supports the same plastic palette:
 
 ```cpp
-#include "Knobs/NeveBasicLookAndFeel.h"
+#include "Knobs/LancashireLookAndFeel.h"
 
-NeveBasicLookAndFeel laf;
-laf.setPlasticFinish (KnobFinish::vintageOxblood);   // default is Neve oxblood
+LancashireLookAndFeel laf;
+laf.setPlasticFinish (KnobFinish::vintageOxblood);   // default is Lancashire oxblood
 slider.setLookAndFeel (&laf);
 ```
 
-## Neve-Marconi
+## Marconi
 
-`NeveMarconiLookAndFeel` is the straight-on Marconi knob: a dark cap with a
-recessed centre and a wide pointer bar with a white index inlay. There is no outer
-skirt or base — the bar wings are the widest part of the control.
+`MarconiLookAndFeel` is the straight-on Marconi knob: a dished plastic disc
+with two tapered wings and a white index line inlaid along the pointer wing.
+The outline turns with the value; its shading is laid out in panel space.
 
 ```cpp
-#include "Knobs/NeveMarconiLookAndFeel.h"
+#include "Knobs/MarconiLookAndFeel.h"
 
-NeveMarconiLookAndFeel laf;                    // black by default
+MarconiLookAndFeel laf;                    // black by default
 laf.setPlasticFinish (KnobFinish::modernRed);  // optional palette colour
 slider.setLookAndFeel (&laf);
 ```
@@ -80,44 +110,44 @@ The reference-derived set uses the same construction rules: straight-on, vector
 only, no baked assets.
 
 - `ChickenHeadLookAndFeel` — asymmetric pointer and wide tail.
-- `DaviesLookAndFeel` — circular base, raised rectangular pointer bar,
+- `OblongLookAndFeel` — circular base, raised rectangular pointer bar,
   longitudinal white pointer stripe, set screw.
-- `FenderLookAndFeel` — numbered skirt; no VOLUME/TONE text and no pointer.
-  Large full-height numbers run 10→1 left to right with 5 at top centre,
+- `NumberedLookAndFeel` — numbered skirt; no VOLUME/TONE text and no pointer.
+  Large numbers, set toward the outer edge clear of the top ring, run 10→1 left to right with 5 at top centre,
   white on every finish except White and Cream, which use charcoal. The scale
   is anchored for the top readout: 1 at the minimum, 5 at the centre, 10 at the
   maximum, so the gaps above 5 are slightly tighter than those below.
-- `MarshallLookAndFeel` — fluted body and spun-metal cap; black pointer on
+- `MiltonLookAndFeel` — fluted body and spun-metal cap; black pointer on
   silver/gold, white on brushed black.
-- `RectifierLookAndFeel` — skirtless brushed-metal body with a large dot
+- `DomedLookAndFeel` — skirtless brushed-metal body with a large dot
   indicator; black on silver/gold, white on brushed black; metal palette only.
 
-Marshall also accepts the brushed-metal finishes:
+Milton also accepts the brushed-metal finishes:
 
 ```cpp
-MarshallLookAndFeel marshall;
+MiltonLookAndFeel marshall;
 marshall.setPlasticFinish (KnobFinish::black);
 marshall.setMetalFinish (KnobMetalFinish::gold);
 ```
 
-Rectifier is metal-only:
+Domed is metal-only:
 
 ```cpp
-RectifierLookAndFeel rectifier;
-rectifier.setMetalFinish (KnobMetalFinish::aluminium); // or gold / black
+DomedLookAndFeel domed;
+domed.setMetalFinish (KnobMetalFinish::aluminium); // or gold / black
 ```
 
 ## Console knobs
 
-- `SSLLookAndFeel` — thin segmented grey grip ring with a raised coloured insert.
+- `OxfordLookAndFeel` — thin segmented grey grip ring with a raised coloured insert.
   The palette colour applies to the insert.
-- `SSLCrenulatedLookAndFeel` — the same SSL insert with a five-tooth crenulated
+- `OxfordCrenellatedLookAndFeel` — the same Oxford insert with a five-tooth crenulated
   skirt: large raised sections separated by the same narrow indents as before.
-- `APILookAndFeel` — black four-lobed body with one slightly larger lobe, a
-  coloured insert and a Boss-style white position dot aligned with the knob
+- `AmericanLookAndFeel` — black four-lobed body with one slightly larger lobe, a
+  coloured insert and a Japan-style white position dot aligned with the knob
   angle. The palette colour applies to the insert; there is no pointer line.
 
-SSL uses white pointer lines except on White and Cream, which use charcoal.
+Oxford uses white pointer lines except on White and Cream, which use charcoal.
 
 ## Pointer rules
 
@@ -127,7 +157,7 @@ SSL uses white pointer lines except on White and Cream, which use charcoal.
   `#1B1B1B` only for White and Cream. Inserts do not change it.
 - Metal-surface pointers are black `#111111` on silver/aluminium and gold, and
   warm white `#FFF8E8` on brushed black. Use a contrasting edge.
-- Fender has no pointer. Chicken-Head's body is the pointer; its index line
+- Numbered has no pointer. Chicken-Head's body is the pointer; its index line
   follows the same colour rule.
 
 ## Colours
@@ -177,9 +207,9 @@ the model's documentation.
 ## Use
 
 ```cpp
-#include "Knobs/BossSkirtedLookAndFeel.h"   // or BossLookAndFeel.h / BossKnobs.h
+#include "Knobs/JapanSkirtedLookAndFeel.h"   // or JapanLookAndFeel.h / JapanKnobs.h
 
-BossSkirtedLookAndFeel laf;
+JapanSkirtedLookAndFeel laf;
 
 slider.setLookAndFeel (&laf);
 ```
@@ -187,10 +217,10 @@ slider.setLookAndFeel (&laf);
 Or use the family factory:
 
 ```cpp
-#include "Knobs/BossKnobs.h"
+#include "Knobs/JapanKnobs.h"
 
-auto laf = makeBossLookAndFeel (BossModel::boss);          // no skirt
-auto skirted = makeBossLookAndFeel (BossModel::bossSkirted,
+auto laf = makeJapanLookAndFeel (JapanModel::japan);          // no skirt
+auto skirted = makeJapanLookAndFeel (JapanModel::japanSkirted,
                                     KnobFinish::vintageCream,
                                     KnobMetalFinish::gold);
 ```
@@ -206,31 +236,70 @@ multiples of 45 deg:
 
 ```powershell
 & build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\boss.png' boss topdown black aluminium
-& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\boss-gold.png' boss-skirted topdown black gold
-& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\neve.png' neve-basic topdown vintage-oxblood
-& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\marconi.png' neve-marconi topdown black
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\boss-gold.png' japan-skirted topdown black gold
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\neve.png' lancashire topdown vintage-oxblood
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\marconi.png' marconi topdown black
 & build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\fender.png' fender topdown black
-& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\rectifier-silver.png' rectifier topdown none silver
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\domed-silver.png' domed topdown none silver
 & build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\ssl.png' ssl topdown modern-blue
-& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\ssl-cren.png' ssl-crenulated topdown modern-blue
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\ssl-cren.png' oxford-crenellated topdown modern-blue
 & build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\api.png' api topdown black
 
 # Light check: the highlight must stay upper-left at every position.
 & build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\light-check.png' chicken-head topdown modern-red none '0.12,0.27,0.41'
 ```
 
+## QC colour checks
+
+Never sign off a model on one finish. Render at least **black, white and a
+saturated colour** (green is the reference swatch) before it counts as done:
+
+| Finish | What it proves |
+|---|---|
+| `black` | Silhouette, rim highlights and pointer contrast. Also the trap: near-black gradients are nearly indistinguishable, so a wrong shading direction hides here. |
+| `white` | Exposes inverted or misplaced gradients, bad clipping and anything drawn on the shaded side. |
+| `modern-green` | Saturated mid-tone: shows hue shifts, washed specular and highlights that are too weak or too strong. |
+
+Metal models need the same treatment with their own set: `aluminium` (light),
+`gold` (saturated) and `brushed black` (dark).
+
+Check three positions as well, not just the centre, and check both drawing
+paths - the direct one and `eng:`, which is what the designer uses:
+
+```powershell
+# three finishes, three positions
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\qc-black.png' marconi topdown black none '0.25,0.5,0.75'
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\qc-white.png' marconi topdown white none '0.25,0.5,0.75'
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\qc-green.png' marconi topdown modern-green none '0.25,0.5,0.75'
+
+# the same through the HISE path
+& build-vst\NamForgeKnobShot_artefacts\Release\NamForgeKnobShot.exe 'build-vst\qc-green-eng.png' eng:marconi topdown modern-green none '0.25,0.5,0.75'
+```
+
+What each check is looking for:
+
+- the pointer sits at the value (7:30 / 12:00 / 4:30 for min / centre / max),
+- the highlight stays upper-left at every position and in every finish,
+- no shadow or specular sits on the lit side,
+- nothing rotates that should not: the body, grain and flutes may turn, the
+  light must not.
+
+This is not theoretical. The Marconi cap was shaded from the wrong side for
+several rounds and looked acceptable on black; rendering it with
+`modern-yellow` showed a dark blob on the lit side immediately.
+
 ## Add a model
 
 Create a thin wrapper rather than copying the renderer:
 
 ```cpp
-class MyBossLookAndFeel : public BossKnobLookAndFeel
+class MyJapanLookAndFeel : public JapanKnobLookAndFeel
 {
 public:
-    MyBossLookAndFeel() : BossKnobLookAndFeel (true) {}   // true = skirted
+    MyJapanLookAndFeel() : JapanKnobLookAndFeel (true) {}   // true = skirted
 };
 ```
 
 If the new model needs a different proportion, add it to the parameterised
-geometry in `BossKnobLookAndFeel::drawTopDown` instead of forking the drawing
+geometry in `JapanKnobLookAndFeel::drawTopDown` instead of forking the drawing
 code. The named model should remain a thin constructor.
