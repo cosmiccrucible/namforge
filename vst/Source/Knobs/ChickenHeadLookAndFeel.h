@@ -9,8 +9,9 @@
 /** Chicken-head pointer knob, drawn straight-on.
 
     Chicken Head Skirted (`ChickenHeadSkirtedLookAndFeel`) sets the same body
-    on a round flat skirt of the same plastic, about as wide as the tail is
-    long, so the pointer reaches out past it. The skirt stays on the panel with
+    on a round, softly domed skirt of the same plastic, a little smaller than
+    the tail's reach, so the tail overhangs it and the pointer reaches out
+    past it. The skirt stays on the panel with
     a lit edge, and the body shades it away from the light.
 */
 class ChickenHeadLookAndFeel : public KnobLookAndFeel
@@ -40,10 +41,11 @@ public:
         KnobDisabledLayer disabledLayer (g, slider);
 
         const auto centre = bounds.getCentre();
-        // Skirted: the skirt reaches just past the end of the tail (0.80 R),
-        // so the fatter half bounds it and the pointer runs out over the panel.
+        // Skirted: the skirt sits inside the reach of the tail (0.80 R), so
+        // a little of the fatter half overhangs it and the pointer runs out
+        // over the panel.
         const float R = side * 0.420f;
-        const float skirtR = R * 0.83f;
+        const float skirtR = R * 0.70f;
         const auto angle = rotaryStartAngle
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
@@ -210,8 +212,9 @@ public:
     }
 
 private:
-    /** Round flat skirt in panel space: contact shadow, soft face gradient, a
-        rounded lit edge and the body's shadow cast away from the light. */
+    /** Round, softly domed skirt in panel space: contact shadow, a broad
+        radial dome lit toward the light, a gentle falloff to the edge and the
+        body's shade away from the light. */
     void drawSkirt (juce::Graphics& g, juce::Point<float> centre, float skirtR, float R) const
     {
         const auto dir = light.unitDirection();
@@ -231,27 +234,39 @@ private:
         juce::Path disc;
         disc.addEllipse (circle (skirtR));
 
+        // Dome: a broad radial gradient whose hotspot sits toward the light.
         {
-            juce::ColourGradient skirt (plasticLit (0.12f),
-                                        centre.x + dir.x * skirtR, centre.y + dir.y * skirtR,
-                                        plasticDark (0.55f),
-                                        centre.x - dir.x * skirtR, centre.y - dir.y * skirtR, false);
-            skirt.addColour (0.5, plasticDark (0.08f));
-            g.setGradientFill (skirt);
+            const auto hot = centre + dir * (skirtR * 0.42f);
+            juce::ColourGradient dome (plasticLit (0.20f), hot.x, hot.y,
+                                       plasticDark (0.60f), hot.x + skirtR * 1.45f, hot.y, true);
+            dome.addColour (0.30, plasticLit (0.07f));
+            dome.addColour (0.58, plasticColour);
+            dome.addColour (0.82, plasticDark (0.30f));
+            g.setGradientFill (dome);
             g.fillPath (disc);
         }
 
         juce::Graphics::ScopedSaveState clip (g);
         g.reduceClipRegion (disc, {});
 
-        juce::ColourGradient edge (juce::Colours::white.withAlpha (0.30f * glossScale()),
-                                   centre.x + dir.x * skirtR, centre.y + dir.y * skirtR,
-                                   juce::Colours::black.withAlpha (light.shade (0.45f)),
-                                   centre.x - dir.x * skirtR, centre.y - dir.y * skirtR, false);
-        edge.addColour (0.38, juce::Colours::transparentBlack);
-        edge.addColour (0.62, juce::Colours::transparentBlack);
-        g.setGradientFill (edge);
-        g.drawEllipse (circle (skirtR - skirtR * 0.025f), juce::jmax (1.2f, skirtR * 0.050f));
+        // Gentle falloff toward the rim, all round: the dome curves away.
+        {
+            juce::ColourGradient falloff (juce::Colours::transparentBlack, centre.x, centre.y,
+                                          juce::Colours::black.withAlpha (light.shade (0.30f)),
+                                          centre.x + skirtR, centre.y, true);
+            falloff.addColour (0.62, juce::Colours::transparentBlack);
+            g.setGradientFill (falloff);
+            g.fillPath (disc);
+        }
+
+        // A soft sheen on the lit shoulder instead of a hard edge band.
+        {
+            const auto s = centre + dir * (skirtR * 0.62f);
+            juce::ColourGradient sheen (juce::Colours::white.withAlpha (0.10f * glossScale()), s.x, s.y,
+                                        juce::Colours::transparentWhite, s.x + skirtR * 0.45f, s.y, true);
+            g.setGradientFill (sheen);
+            g.fillPath (disc);
+        }
 
         // A soft shade round the hub, away from the light: the body stands on
         // the skirt. (The body's own silhouette shadow follows it as it turns.)
@@ -262,8 +277,8 @@ private:
             g.fillEllipse (circle (R * 0.42f).translated (o.x, o.y));
         }
 
-        g.setColour (juce::Colours::black.withAlpha (0.45f));
-        g.drawEllipse (circle (skirtR), juce::jmax (0.7f, skirtR * 0.008f));
+        g.setColour (juce::Colours::black.withAlpha (0.25f));
+        g.drawEllipse (circle (skirtR), juce::jmax (0.6f, skirtR * 0.006f));
     }
 
     juce::Colour plasticLit (float t) const { return plasticColour.interpolatedWith (juce::Colours::white, t); }

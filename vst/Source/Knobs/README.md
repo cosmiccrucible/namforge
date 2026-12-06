@@ -14,7 +14,7 @@ as aliases, so saved projects still load.
 | Lancashire | `LancashireLookAndFeel` | Soft satin fluted knob: eighteen rounded flutes, a flat rim, a shallow recessed top and a radial pointer. Straight-on view. |
 | Marconi | `MarconiLookAndFeel` | Dished plastic disc with two tapered wings and an index inlay along the pointer wing. Straight-on view. |
 | Chicken-Head | `ChickenHeadLookAndFeel` | Asymmetric pointer knob with a wide tail, tapered pointer and raised hub. Straight-on view. |
-| Chicken-Head Skirted | `ChickenHeadSkirtedLookAndFeel` | The Chicken-Head body on a round flat skirt of the same plastic. |
+| Chicken-Head Skirted | `ChickenHeadSkirtedLookAndFeel` | The Chicken-Head body on a softly domed round skirt of the same plastic; the tail overhangs it and the pointer protrudes past it. |
 | Oblong | `OblongLookAndFeel` | Circular base with a raised rectangular pointer bar, a longitudinal white pointer stripe at its outer end, and a set-screw hole. Straight-on view. |
 | Numbered | `NumberedLookAndFeel` | Two-tier skirt knob with large numbers near the outer edge descending 10→1 left to right, with 5 at top centre. No pointer; text labels omitted. Numbers are white except on White and Cream. Straight-on view. |
 | Milton | `MiltonLookAndFeel` | Fluted black case with a flat shoulder and a steep wall, and a spun-metal cap; pointer black on silver/gold, white on brushed black. Straight-on view. |

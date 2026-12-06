@@ -56,7 +56,7 @@ as aliases, so saved projects still load.
 | Lancashire | `LancashireLookAndFeel` | Soft satin fluted knob: eighteen rounded flutes, a flat rim, a shallow recessed top and a radial pointer. Straight-on view only. |
 | Marconi | `MarconiLookAndFeel` | Dished plastic disc with two tapered wings and an index inlay along the pointer wing. Straight-on view only. |
 | Chicken-Head | `ChickenHeadLookAndFeel` | Asymmetric pointer knob with wide tail, tapered pointer and raised hub. |
-| Chicken-Head Skirted | `ChickenHeadSkirtedLookAndFeel` | The Chicken-Head body on a round flat skirt of the same plastic, as wide as the tail is long, so the pointer protrudes past it; cast shadow onto the skirt. |
+| Chicken-Head Skirted | `ChickenHeadSkirtedLookAndFeel` | The Chicken-Head body on a softly domed round skirt of the same plastic, a little smaller than the tail's reach, so the tail overhangs it and the pointer protrudes past it; cast shadow onto the skirt. |
 | Oblong | `OblongLookAndFeel` | Circular base with a raised rectangular pointer bar, a longitudinal white pointer stripe at its outer end, and a set-screw hole. |
 | Numbered | `NumberedLookAndFeel` | Numbered skirt and knurled top; text and pointer omitted. Numbers descend 10→1 left to right with 5 at top centre, large and set toward the outer edge, clear of the top ring, white except on White and Cream. |
 | Milton | `MiltonLookAndFeel` | Fluted black case with a flat shoulder and a steep wall, and a spun-metal cap; pointer black on silver/gold, white on brushed black. |
@@ -268,11 +268,13 @@ the body alone, filling the knob. The plastic palette colours body and skirt
 
 `ChickenHeadSkirtedLookAndFeel` (in
 [`ChickenHeadLookAndFeel.h`](../vst/Source/Knobs/ChickenHeadLookAndFeel.h))
-sets the Chicken-Head body on a round flat skirt of the same plastic, 0.83 of
-the body radius: about as wide as the tail is long, so the fatter half bounds
-the skirt and the pointer runs out past it over the panel. The skirt stays on the panel with a lit rounded edge; the body
-throws a cast shadow onto it away from the light, so it stands off a surface of
-its own colour. Plastic palette (default near black); the index line follows
+sets the Chicken-Head body on a round, softly domed skirt of the same plastic,
+0.70 of the body radius: a little inside the tail's reach (0.80), so the end of
+the tail overhangs it and the pointer runs out past it over the panel. The
+skirt stays on the panel: a broad radial dome with its hotspot toward the
+light, a gentle falloff toward the rim and a soft sheen on the lit shoulder,
+with no hard edge band. The body throws a cast shadow onto it away from the
+light, so it stands off a surface of its own colour. Plastic palette (default near black); the index line follows
 the collection rule.
 
 Both Chicken-Head models outline only the body's silhouette: the tail,
