@@ -4,9 +4,9 @@ NamForgeTestPluginAudioProcessorEditor::NamForgeTestPluginAudioProcessorEditor (
     NamForgeTestPluginAudioProcessor& p)
     : juce::AudioProcessorEditor (&p), proc (p)
 {
-    // Boss, non-skirted, axial view. Use BossSkirtedLookAndFeel for the
-    // skirted model.
-    knobLaf.setStyle (BossKnobLookAndFeel::Style::topDown);
+    // Japan, non-skirted. The skirted model is JapanSkirtedLookAndFeel; any
+    // model in Knobs/Knobs.h can be swapped in here. Call
+    // knobLaf.setPlasticFinish (KnobFinish::modernBlue) to recolour the plastic.
     setLookAndFeel (&knobLaf);
 
     configureKnob (inputSlider,      inputLabel,      "INPUT");

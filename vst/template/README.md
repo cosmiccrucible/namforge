@@ -1,6 +1,9 @@
 # {{PLUGIN_NAME}} — test plugin scaffold
 
-Generated from `vst/template` by `tools/New-TestPlugin.ps1`.
+Generated from `vst/template` by `tools/New-TestPlugin.ps1`. The template has
+no knob library of its own: the generator copies the current `vst/Source/Knobs`
+into `Source/Knobs`, so copying `vst/template` by hand does not give a plugin
+that builds.
 Implements the mandatory feature set in
 [docs/test-plugin-style-guide.md](../../docs/test-plugin-style-guide.md).
 

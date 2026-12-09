@@ -3,8 +3,9 @@
     Creates a new Nam Forge test plugin from vst/template.
 
 .DESCRIPTION
-    Copies the scaffold, substitutes plugin metadata tokens, and prints the build
-    commands. The result builds immediately with placeholder stages that the
+    Copies the scaffold, adds the knob library from vst/Source/Knobs (the
+    template keeps no copy of its own, so a new plugin always gets the current
+    knobs), substitutes plugin metadata tokens, and prints the build commands. The result builds immediately with placeholder stages that the
     caller replaces with real models.
 
 .PARAMETER Name
@@ -47,9 +48,14 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $template = Join-Path $repoRoot 'vst\template'
+$knobs    = Join-Path $repoRoot 'vst\Source\Knobs'
 
 if (-not (Test-Path $template)) {
     throw "Template not found: $template"
+}
+
+if (-not (Test-Path (Join-Path $knobs 'Knobs.h'))) {
+    throw "Knob library not found: $knobs"
 }
 
 if (-not $Target) {
@@ -91,6 +97,9 @@ Write-Host "  bundle id   : $BundleId"
 Write-Host "  location    : $dest"
 
 Copy-Item -Path $template -Destination $dest -Recurse -Force
+
+# The knob library lives only in vst/Source/Knobs; copy the current one in.
+Copy-Item -Path $knobs -Destination (Join-Path $dest 'Source\Knobs') -Recurse -Force
 
 $tokens = [ordered]@{
     '{{TARGET}}'            = $Target

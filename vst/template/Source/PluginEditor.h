@@ -2,7 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-#include "Knobs/BossLookAndFeel.h"
+#include "Knobs/JapanLookAndFeel.h"
 #include "LedMeter.h"
 #include "PluginProcessor.h"
 
@@ -26,7 +26,7 @@ private:
     void configureKnob (juce::Slider&, juce::Label&, const juce::String& text);
 
     // Declared before the sliders so it outlives them.
-    BossLookAndFeel knobLaf;
+    JapanLookAndFeel knobLaf;
 
     NamForgeTestPluginAudioProcessor& proc;
 

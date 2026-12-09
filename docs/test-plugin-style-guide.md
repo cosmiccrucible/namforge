@@ -300,7 +300,9 @@ pwsh -File tools\New-TestPlugin.ps1 -Name "NamForge Foo Demo"
 That generates `vst\<Target>` from [../vst/template](../vst/template) with the
 frame, parameters, meters, self-test and UI renderer already wired, and the
 placeholder stages marked for replacement. Use `-Target`, `-PluginCode` or
-`-BundleId` to override the derived metadata.
+`-BundleId` to override the derived metadata. The knob library is copied in from
+`vst/Source/Knobs` at generation time (the template keeps no copy), so a new
+plugin always has the current knobs.
 
 The checklist below is what the scaffold guarantees — use it to review a plugin
 that was not generated, or after heavy edits.
