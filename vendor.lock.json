@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "updated": "2026-11-18",
+  "updated": "2026-12-14",
   "note": "Workspace dependency pins. Paths are relative to this repo; ../ is the workspace root. vendor/ holds the read-only NAM upstreams and is not tracked. hise-engine/ is the separate HISE fork working tree. Use tools/bootstrap_vendor.ps1 to restore the vendor checkouts at these exact commits.",
   "repos": {
     "MicroNAM": {
@@ -37,6 +37,13 @@
       "branch": "main",
       "path": "../vendor/NeuralAmpModelerCoreParametric",
       "role": "parametric runtime reference"
+    },
+    "airwindows": {
+      "url": "https://github.com/airwindows/airwindows.git",
+      "commit": "6d87013e5091dbc907af7d62ab9451c0afb44b6e",
+      "branch": "master",
+      "path": "../external_libraries/airwindows",
+      "role": "Airwindows plugin sources (MIT); read by hise-engine/tools/airwindows/import_airwindows.py, vendored into hise-engine/hi_dsp_library/airwindows"
     }
   },
   "hise_engine": {
