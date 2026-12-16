@@ -26,7 +26,9 @@ to avoid copying into the system VST3 folder.
 
 `Source/Models` is the **only** model include directory - never add a pack's
 `src` folder as well. It tracks the two core headers (`NamA2Core.h`,
-`NamA2DualCore.h`) and expects the four weight headers to be staged from a pack:
+`NamA2DualCore.h`) and the header-only engine front `nam/` (`nam/NamEngine.h` plus `nam/engine/`, a
+byte-identical copy of `cpp/nam`; see `Source/Models/README.md`), and expects the four weight headers
+to be staged from a pack:
 
 ```powershell
 pwsh -File tools\stage_vst_models.ps1 -PacksDir packs
@@ -45,7 +47,7 @@ compile, which is intentional.
 | DLL dependencies (`LoadLibrary`) | Pass |
 | VST3 exports (`GetPluginFactory`, `InitDll`, `ExitDll`) | Pass |
 | Metadata vendor | `Cosmic Crucible Development` |
-| Offline parameter self-test (32 checks incl. global 2x oversampling + full-chain parity) | Pass |
+| Offline parameter self-test (39 checks incl. global 2x oversampling, full-chain parity + engine-state flags) | Pass |
 | Oversampling 2x | Pass, one global resampler, PDC 49 samples; ~1.99x wall time |
 | Headless editor render | Pass |
 | Parameters / audio in REAPER | **Not yet run** |
@@ -149,12 +151,19 @@ That is the amps, not the gain stage.
 
 ## Notes
 
-- Compiled with `/arch:AVX2`, required for the core's SIMD path (~12% of one core
-  per 8ch model instead of ~51% scalar). The plugin therefore needs an AVX2 CPU.
+- The models run on `namforge::NamEngine`. It picks an SSE2, AVX or AVX2+FMA kernel at run time (CPUID),
+  so the plugin is built without `/arch` and runs on any x64 CPU (about 1.2% of one core for the Kraken
+  Full model at 48 kHz on an AVX2 machine). Standard (Full) is locked to Eco where the CPU cannot carry
+  it: on SSE2-only above a 48 kHz model rate (2x oversampling), and on a scalar CPU. The quality button
+  then shows `ECO (CPU)`.
 - 48 kHz only. Other rates are passed through as silence and flagged in the editor.
-- Blocks larger than the prepared size are split, so `NamA2DualCore` never
-  reallocates on the audio thread.
-- Quality switches are binary parameters (`Eco` ↔ `Standard`), default `Standard`,
-  each with the dual core's internal 20 ms crossfade.
+- Host blocks larger than the prepared size are split into chunks (the scratch buffers and
+  smoothers are sized for it); `NamEngine` itself accepts any block size and never allocates, locks or
+  waits in `process`.
+- Quality switches are binary parameters (`Eco` / `Standard`), default `Standard`. A switch is
+  click-free but not instant: both engines run for one receptive field plus a 20 ms fade (about 0.15 s)
+  before the new one is heard. The button shows the engine actually heard.
+- If a model fails to load or prepare, the plugin outputs silence and the editor says "Engine
+  unavailable at this rate" (an unsupported host rate keeps its own message).
 - Mono averages L/R into one chain and duplicates the result to all outputs.
   Stereo runs an independent chain per channel.

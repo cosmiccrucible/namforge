@@ -23,7 +23,8 @@ packs/<Name>/
 ├── model_eco.nam               quality pair only
 └── src/
     ├── NamA2Core.h             canonical copy of cpp/NamA2Core.h
-    ├── NamA2DualCore.h         quality pairs only; canonical copy
+    ├── NamA2DualCore.h         canonical copy of cpp/NamA2DualCore.h
+    ├── nam/                    canonical copy of cpp/nam (NamEngine.h + engine/, no tests/)
     ├── <Name>Weights.h         generated from model_standard.nam
     └── <Name>EcoWeights.h      quality pairs only
 ```

@@ -15,6 +15,7 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
+from enginecopy import copy_core_and_engine
 from nam_to_cpp import convert as convert_nam_to_cpp
 from packmeta import (
     ROOT,
@@ -46,8 +47,7 @@ def main() -> int:
     src.mkdir(exist_ok=True)
     shutil.copy2(args.standard_nam, out / "model_standard.nam")
     shutil.copy2(args.eco_nam, out / "model_eco.nam")
-    shutil.copy2(ROOT / "cpp" / "NamA2Core.h", src / "NamA2Core.h")
-    shutil.copy2(ROOT / "cpp" / "NamA2DualCore.h", src / "NamA2DualCore.h")
+    copy_core_and_engine(src)
     convert_nam_to_cpp(out / "model_standard.nam", src / f"{args.name}Weights.h", args.name)
     convert_nam_to_cpp(
         out / "model_eco.nam", src / f"{args.name}EcoWeights.h", f"{args.name}Eco"
@@ -108,7 +108,8 @@ def main() -> int:
 NAM Forge quality pair (Standard + Eco).
 
 - `model_standard.nam`, `model_eco.nam`
-- `src/NamA2DualCore.h` runtime switch
+- `src/NamA2DualCore.h` legacy runtime switch; `src/nam/NamEngine.h` is the engine front to use
+- `src/nam/` header-only `namforge::NamEngine` (quality switch, knobs, SIMD dispatch)
 - `src/*Weights.h` generated weight descriptors
 - `params.json` — v2 manifest with per-quality provenance
 
@@ -124,7 +125,9 @@ Both variants share the same axes and use a 20 ms crossfade on switch.
         out / "THIRD_PARTY_NOTICES.md",
         "Neural Amp Modeler and NeuralAmpModelerCore: MIT, Steven Atkinson.\n"
         "neural-amp-modeler-parametric and NeuralAmpModelerCoreParametric: MIT, "
-        "Steven Atkinson and Phillip Self.\n",
+        "Steven Atkinson and Phillip Self.\n"
+        "nam-a2-engine (TONE3000, header-only engine in `src/nam/`): MIT, "
+        "Copyright (c) 2026 TONE3000; see `src/nam/LICENSE-nam-a2-engine`.\n",
     )
     sums = write_sha256sums(out)
     print(

@@ -97,15 +97,30 @@ void NamForgeKrakenDemoAudioProcessorEditor::timerCallback()
     inputMeter.setActive (! bypassed);
     outputMeter.setActive (! bypassed);
 
-    krakenQualityButton.setButtonText (
-        proc.apvts.getRawParameterValue ("krakenQuality")->load() > 0.5f ? "STD" : "ECO");
-    peaveyQualityButton.setButtonText (
-        proc.apvts.getRawParameterValue ("peaveyQuality")->load() > 0.5f ? "STD" : "ECO");
+    // Show the engine actually heard. "ECO (CPU)": Standard is requested but this CPU cannot carry it.
+    auto qualityText = [] (bool requestedStd, int heard, bool locked) -> juce::String
+    {
+        if (requestedStd && locked)
+            return "ECO (CPU)";
+        if (heard < 0)
+            return requestedStd ? "STD" : "ECO";
+        return heard > 0 ? "STD" : "ECO";
+    };
 
-    statusLabel.setText (proc.isSampleRateUnsupported()
-                             ? "48 kHz required - processing disabled"
-                             : juce::String(),
-                         juce::dontSendNotification);
+    krakenQualityButton.setButtonText (qualityText (
+        proc.apvts.getRawParameterValue ("krakenQuality")->load() > 0.5f,
+        proc.krakenHeardQuality(), proc.krakenFullLocked()));
+    peaveyQualityButton.setButtonText (qualityText (
+        proc.apvts.getRawParameterValue ("peaveyQuality")->load() > 0.5f,
+        proc.peaveyHeardQuality(), proc.peaveyFullLocked()));
+
+    juce::String status;
+    if (proc.isSampleRateUnsupported())
+        status = "48 kHz required - processing disabled";
+    else if (proc.isEngineUnavailable())
+        status = "Engine unavailable at this rate - processing disabled";
+
+    statusLabel.setText (status, juce::dontSendNotification);
 }
 
 void NamForgeKrakenDemoAudioProcessorEditor::paint (juce::Graphics& g)

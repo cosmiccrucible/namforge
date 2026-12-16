@@ -5,7 +5,8 @@
 .DESCRIPTION
     Copies the scaffold, adds the knob library from vst/Source/Knobs (the
     template keeps no copy of its own, so a new plugin always gets the current
-    knobs), substitutes plugin metadata tokens, and prints the build commands. The result builds immediately with placeholder stages that the
+    knobs) and the model engine from cpp/nam into Source/Models, substitutes
+    plugin metadata tokens, and prints the build commands. The result builds immediately with placeholder stages that the
     caller replaces with real models.
 
 .PARAMETER Name
@@ -49,6 +50,7 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $template = Join-Path $repoRoot 'vst\template'
 $knobs    = Join-Path $repoRoot 'vst\Source\Knobs'
+$engine   = Join-Path $repoRoot 'cpp\nam'
 
 if (-not (Test-Path $template)) {
     throw "Template not found: $template"
@@ -56,6 +58,10 @@ if (-not (Test-Path $template)) {
 
 if (-not (Test-Path (Join-Path $knobs 'Knobs.h'))) {
     throw "Knob library not found: $knobs"
+}
+
+if (-not (Test-Path (Join-Path $engine 'NamEngine.h'))) {
+    throw "Engine not found: $engine"
 }
 
 if (-not $Target) {
@@ -100,6 +106,15 @@ Copy-Item -Path $template -Destination $dest -Recurse -Force
 
 # The knob library lives only in vst/Source/Knobs; copy the current one in.
 Copy-Item -Path $knobs -Destination (Join-Path $dest 'Source\Knobs') -Recurse -Force
+
+# The model engine: cpp/nam (without its tests) in Source/Models/nam, next to the
+# NamA2Core.h / NamA2DualCore.h it includes as ../ (same layout as vst/Source/Models).
+$models = Join-Path $dest 'Source\Models'
+New-Item -ItemType Directory -Force -Path $models | Out-Null
+Copy-Item -Path (Join-Path $repoRoot 'cpp\NamA2Core.h')     -Destination $models -Force
+Copy-Item -Path (Join-Path $repoRoot 'cpp\NamA2DualCore.h') -Destination $models -Force
+Copy-Item -Path $engine -Destination (Join-Path $models 'nam') -Recurse -Force
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $models 'nam\tests')
 
 $tokens = [ordered]@{
     '{{TARGET}}'            = $Target

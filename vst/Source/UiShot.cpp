@@ -1,5 +1,6 @@
 // Renders the plugin editor to a PNG without a DAW, for visual checks.
-// Usage: NamForgeUiShot.exe [output.png]
+// Usage: NamForgeUiShot.exe [output.png] [--force-sse2-2x]
+// --force-sse2-2x pretends an SSE2-only CPU with 2x oversampling on, so Standard is locked (label "ECO (CPU)").
 
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
@@ -14,6 +15,14 @@ int main (int argc, char** argv)
 
     NamForgeKrakenDemoAudioProcessor proc;
     proc.setPlayConfigDetails (2, 2, 48000.0, 128);
+
+    if (argc > 2 && juce::String (argv[2]) == "--force-sse2-2x")
+    {
+        if (auto* rp = proc.apvts.getParameter ("oversampling2x"))
+            rp->setValueNotifyingHost (1.0f);
+        proc.testForceCpuTier (namforge::CpuTier::Sse2);
+    }
+
     proc.prepareToPlay (48000.0, 128);
 
     std::unique_ptr<juce::AudioProcessorEditor> editor (proc.createEditor());

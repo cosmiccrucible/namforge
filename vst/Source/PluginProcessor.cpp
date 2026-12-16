@@ -1,7 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
-// Model descriptors. NamA2DualCore.h does not pull these in itself.
+// Model descriptors. NamEngine.h does not pull these in itself.
 #include "KrakenParametricWeights.h"
 #include "KrakenParametricEcoWeights.h"
 #include "Peavey6505ParametricWeights.h"
@@ -129,6 +129,8 @@ void NamForgeKrakenDemoAudioProcessor::prepareToPlay (double sampleRate,
 
     // Two rate domains: 48 kHz direct, 96 kHz when 2x is engaged. The model
     // dilation scale always comes from the processing rate, never a literal.
+    bool failed = false;
+
     for (int r = 0; r < 2; ++r)
     {
         const double rate  = kBaseRate * (r == 0 ? 1.0 : 2.0);
@@ -137,13 +139,17 @@ void NamForgeKrakenDemoAudioProcessor::prepareToPlay (double sampleRate,
 
         for (int ch = 0; ch < 2; ++ch)
         {
-            kraken[r][ch].load (namforge::models::KrakenParametric::kDesc,
-                                &namforge::models::KrakenParametricEco::kDesc);
-            peavey[r][ch].load (namforge::models::Peavey6505Parametric::kDesc,
-                                &namforge::models::Peavey6505ParametricEco::kDesc);
+            failed |= ! kraken[r][ch].load (namforge::models::KrakenParametric::kDesc,
+                                            &namforge::models::KrakenParametricEco::kDesc);
+            failed |= ! peavey[r][ch].load (namforge::models::Peavey6505Parametric::kDesc,
+                                            &namforge::models::Peavey6505ParametricEco::kDesc);
 
-            kraken[r][ch].prepare (kBaseRate, block, scale);
-            peavey[r][ch].prepare (kBaseRate, block, scale);
+#ifdef NAMFORGE_ENGINE_TEST_HOOKS
+            kraken[r][ch].testForceTier (testTier);
+            peavey[r][ch].testForceTier (testTier);
+#endif
+            failed |= ! kraken[r][ch].prepare (kBaseRate, block, scale);
+            failed |= ! peavey[r][ch].prepare (kBaseRate, block, scale);
 
             kraken[r][ch].reset();
             peavey[r][ch].reset();
@@ -154,6 +160,13 @@ void NamForgeKrakenDemoAudioProcessor::prepareToPlay (double sampleRate,
         ultrasonicLpf[r].prepare ((float) rate);
         dcBlockerOut[r].prepare ((float) rate);
     }
+
+    // A model that failed to load or prepare would output silence; the editor reports it
+    // (separate from an unsupported rate).
+    engineFailed.store (failed);
+    publishEngineState (0);
+    krakenHeard.store (-1); // unknown until the first block applies the quality parameters
+    peaveyHeard.store (-1);
 
     // One oversampler around the whole chain, so PDC is one resampler's latency.
     oversampler = std::make_unique<juce::dsp::Oversampling<float>> (
@@ -233,7 +246,7 @@ void NamForgeKrakenDemoAudioProcessor::processBlock (juce::AudioBuffer<float>& b
     if (numSamples <= 0 || numCh <= 0)
         return;
 
-    if (sampleRateUnsupported.load())
+    if (sampleRateUnsupported.load() || engineFailed.load())
     {
         buffer.clear();
         inPeak.store (0.0f);
@@ -320,6 +333,16 @@ void NamForgeKrakenDemoAudioProcessor::processBlock (juce::AudioBuffer<float>& b
 
     inPeak.store (juce::jmax (inPeak.load(), peakIn));
     outPeak.store (juce::jmax (outPeak.load(), peakOut));
+
+    publishEngineState (use2x ? 1 : 0);
+}
+
+void NamForgeKrakenDemoAudioProcessor::publishEngineState (int rateIndex) noexcept
+{
+    krakenHeard.store (kraken[rateIndex][0].qualityMode());
+    peaveyHeard.store (peavey[rateIndex][0].qualityMode());
+    krakenLocked.store (kraken[rateIndex][0].fullLocked());
+    peaveyLocked.store (peavey[rateIndex][0].fullLocked());
 }
 
 void NamForgeKrakenDemoAudioProcessor::processBuffer (juce::AudioBuffer<float>& buffer,
@@ -329,8 +352,8 @@ void NamForgeKrakenDemoAudioProcessor::processBuffer (juce::AudioBuffer<float>& 
     const int numSamples = buffer.getNumSamples();
     const int limit      = maxBlockSize * (rateIndex + 1);
 
-    // Split oversized host blocks: NamA2DualCore resizes scratch inside process()
-    // if a block exceeds the prepared size, which would allocate on the audio thread.
+    // Split oversized host blocks: the chain scratch buffers, the per-chunk smoothers and the EQ
+    // coefficient update are all sized for maxBlockSize (NamEngine itself accepts any block size).
     int offset = 0;
     while (offset < numSamples)
     {
@@ -410,8 +433,8 @@ void NamForgeKrakenDemoAudioProcessor::processChunk (juce::AudioBuffer<float>& b
         float* pOut = chainScratch.getWritePointer (1);
 
         kraken[rateIndex][c].setModelParam (0, kg);
-        peavey[rateIndex][c].setModelParam (0, res);
-        peavey[rateIndex][c].setModelParam (1, pres);
+        const float peaveyKnobs[2] = { res, pres };
+        peavey[rateIndex][c].setModelParamsFromAudioThread (0, peaveyKnobs, 2);
 
         kraken[rateIndex][c].process (src, kOut, numSamples);
 

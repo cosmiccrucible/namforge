@@ -43,7 +43,7 @@ target_sources({{TARGET}} PRIVATE
     Source/PluginEditor.cpp
 )
 
-target_include_directories({{TARGET}} PRIVATE Source)
+target_include_directories({{TARGET}} PRIVATE Source Source/Models)
 
 target_compile_definitions({{TARGET}} PRIVATE
     JUCE_VST3_CAN_REPLACE_VST2=0
@@ -52,7 +52,6 @@ target_compile_definitions({{TARGET}} PRIVATE
 )
 
 target_compile_options({{TARGET}} PRIVATE
-    $<$<CXX_COMPILER_ID:MSVC>:/arch:AVX2>
     $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
 )
 
@@ -77,7 +76,7 @@ target_sources({{TARGET}}SelfTest PRIVATE
     Source/PluginEditor.cpp
 )
 
-target_include_directories({{TARGET}}SelfTest PRIVATE Source Models)
+target_include_directories({{TARGET}}SelfTest PRIVATE Source Source/Models)
 
 target_compile_definitions({{TARGET}}SelfTest PRIVATE
     JUCE_WEB_BROWSER=0
@@ -85,7 +84,6 @@ target_compile_definitions({{TARGET}}SelfTest PRIVATE
 )
 
 target_compile_options({{TARGET}}SelfTest PRIVATE
-    $<$<CXX_COMPILER_ID:MSVC>:/arch:AVX2>
     $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
 )
 
@@ -106,7 +104,7 @@ target_sources({{TARGET}}UiShot PRIVATE
     Source/PluginEditor.cpp
 )
 
-target_include_directories({{TARGET}}UiShot PRIVATE Source Models)
+target_include_directories({{TARGET}}UiShot PRIVATE Source Source/Models)
 
 target_compile_definitions({{TARGET}}UiShot PRIVATE
     JUCE_WEB_BROWSER=0
@@ -115,7 +113,6 @@ target_compile_definitions({{TARGET}}UiShot PRIVATE
 )
 
 target_compile_options({{TARGET}}UiShot PRIVATE
-    $<$<CXX_COMPILER_ID:MSVC>:/arch:AVX2>
     $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
 )
 

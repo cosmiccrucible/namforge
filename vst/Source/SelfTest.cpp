@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <optional>
 
 namespace
 {
@@ -412,6 +413,61 @@ int main()
 
         check ("DC never reaches the output", outPeak < 0.005f,
                "peak=" + juce::String (outPeak, 6));
+    }
+
+    // ---- Engine state the editor shows: the quality actually heard, the Full lock, the engine-failure flag.
+    {
+        struct State { int kHeard, pHeard; bool kLocked, pLocked, unsupported, failed; };
+        auto probeState = [] (double sr, bool use2x, float quality,
+                              std::optional<namforge::CpuTier> tier) -> State
+        {
+            NamForgeKrakenDemoAudioProcessor p;
+            p.setPlayConfigDetails (2, 2, sr, kBlockSize);
+            setParam (p, "oversampling2x", use2x ? 1.0f : 0.0f);
+            setParam (p, "krakenQuality", quality);
+            setParam (p, "peaveyQuality", quality);
+#ifdef NAMFORGE_ENGINE_TEST_HOOKS
+            p.testForceCpuTier (tier);
+#else
+            (void) tier;
+#endif
+            p.prepareToPlay (sr, kBlockSize);
+            (void) render (p, 0.05f, 140, false); // > 0.15 s, so a quality switch has completed
+            return { p.krakenHeardQuality(), p.peaveyHeardQuality(), p.krakenFullLocked(),
+                     p.peaveyFullLocked(), p.isSampleRateUnsupported(), p.isEngineUnavailable() };
+        };
+        auto show = [] (const State& s)
+        {
+            return "heard K/P=" + juce::String (s.kHeard) + "/" + juce::String (s.pHeard)
+                   + " locked K/P=" + juce::String ((int) s.kLocked) + "/" + juce::String ((int) s.pLocked)
+                   + " unsupported=" + juce::String ((int) s.unsupported) + " failed=" + juce::String ((int) s.failed);
+        };
+
+        const State std48 = probeState (48000.0, false, 1.0f, std::nullopt);
+        check ("engine state: Standard heard, not failed", std48.kHeard == 1 && std48.pHeard == 1
+                   && ! std48.failed && ! std48.unsupported, show (std48));
+        const State eco48 = probeState (48000.0, false, 0.0f, std::nullopt);
+        check ("engine state: Eco requested is heard", eco48.kHeard == 0 && eco48.pHeard == 0 && ! eco48.kLocked,
+               show (eco48));
+        const State bad = probeState (44100.0, false, 1.0f, std::nullopt);
+        check ("rate message and engine message are separate flags", bad.unsupported && ! bad.failed, show (bad));
+
+#ifdef NAMFORGE_ENGINE_TEST_HOOKS
+        using namforge::CpuTier;
+        const State sse1 = probeState (48000.0, false, 1.0f, CpuTier::Sse2);
+        check ("forced SSE2, scale 1: Standard allowed and heard", ! sse1.kLocked && ! sse1.pLocked
+                   && sse1.kHeard == 1 && sse1.pHeard == 1, show (sse1));
+        const State sse2 = probeState (48000.0, true, 1.0f, CpuTier::Sse2); // 2x -> scale 2
+        check ("forced SSE2, scale 2: Standard locked, Eco heard", sse2.kLocked && sse2.pLocked
+                   && sse2.kHeard == 0 && sse2.pHeard == 0 && ! sse2.failed, show (sse2));
+        const State scalar = probeState (48000.0, false, 1.0f, CpuTier::Scalar);
+        check ("forced scalar: Standard locked, Eco heard", scalar.kLocked && scalar.pLocked
+                   && scalar.kHeard == 0 && scalar.pHeard == 0, show (scalar));
+        const State avx2 = probeState (48000.0, true, 1.0f, CpuTier::Avx2Fma);
+        check ("forced AVX2+FMA, scale 2: Standard not locked", ! avx2.kLocked && avx2.kHeard == 1, show (avx2));
+#else
+        std::printf ("  (info) forced-tier engine-state checks need NAMFORGE_ENGINE_TEST_HOOKS (not defined)\n");
+#endif
     }
 
     std::printf ("\n%s (%d failure(s))\n",

@@ -51,9 +51,16 @@ passes its self-test with no model present. In
 // ================= REPLACE THIS BLOCK =================
 ```
 
-Replace the `tanh` loop with your model. Models need `prepare()` and `reset()` in
-`prepareToPlay`, and per-block `setModelParam` / `setQualityMode` calls. See the
-reference implementation in `vst/Source/PluginProcessor.cpp`.
+Replace the `tanh` loop with your model, using `namforge::NamEngine` from
+`Source/Models/nam/NamEngine.h`. The generator copies it in from `cpp/nam`
+together with `NamA2Core.h` and `NamA2DualCore.h`. Add the model's weight
+headers to `Source/Models`. Call `load()` and `prepare()` (both allocate) and
+`reset()` in `prepareToPlay`, and `setModelParam` / `setQualityMode` per block.
+See the reference implementation in `vst/Source/PluginProcessor.cpp`.
+
+The engine picks AVX2, AVX, SSE2 or NEON at run time, so the template builds
+without `/arch` and runs on any x64 CPU. Keep every file of the plugin on the
+same arch flags: the engine turns a mismatch into a link error (LNK2038).
 
 To add a stage:
 

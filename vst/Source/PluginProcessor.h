@@ -3,12 +3,13 @@
 #include <atomic>
 #include <cmath>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
 
-#include "NamA2DualCore.h"
+#include "nam/NamEngine.h"
 #include "FiveBandEq.h"
 #include "SafetyFilters.h"
 
@@ -66,6 +67,23 @@ public:
 
     bool isSampleRateUnsupported() const noexcept { return sampleRateUnsupported.load(); }
 
+    /** A model failed to load or prepare (not a rate problem): the plugin outputs silence. */
+    bool isEngineUnavailable() const noexcept { return engineFailed.load(); }
+
+    /** The engine actually heard (0 Eco, 1 Standard), published from the audio thread; -1 until known.
+        It lags the parameter by about 0.15 s after a switch, and stays 0 while Standard is locked. */
+    int krakenHeardQuality() const noexcept { return krakenHeard.load(); }
+    int peaveyHeardQuality() const noexcept { return peaveyHeard.load(); }
+
+    /** Standard is not allowed on this CPU at the current processing rate (the engine plays Eco). */
+    bool krakenFullLocked() const noexcept { return krakenLocked.load(); }
+    bool peaveyFullLocked() const noexcept { return peaveyLocked.load(); }
+
+#ifdef NAMFORGE_ENGINE_TEST_HOOKS
+    /** Tests only: pretend the CPU tier is `t`; call before prepareToPlay. */
+    void testForceCpuTier (std::optional<namforge::CpuTier> t) { testTier = t; }
+#endif
+
     /** Latency of the single chain oversampler, in base-rate samples. */
     int reportedLatencySamples() const noexcept { return oversamplerLatency; }
 
@@ -78,8 +96,8 @@ private:
     void applyDirectPathDelay (juce::AudioBuffer<float>& buffer);
 
     // [rateIndex][channel]: 0 = 48 kHz direct, 1 = 96 kHz when 2x is engaged.
-    namforge::NamA2DualCore kraken[2][2];
-    namforge::NamA2DualCore peavey[2][2];
+    namforge::NamEngine kraken[2][2];
+    namforge::NamEngine peavey[2][2];
 
     // Inter-stage insert: Kraken -> EQ -> stage level -> Peavey.
     FiveBandEq eq[2];
@@ -108,6 +126,13 @@ private:
 
     std::atomic<float> inPeak { 0.0f }, outPeak { 0.0f };
     std::atomic<bool> sampleRateUnsupported { false };
+    std::atomic<bool> engineFailed { false };
+    std::atomic<int>  krakenHeard { -1 }, peaveyHeard { -1 };
+    std::atomic<bool> krakenLocked { false }, peaveyLocked { false };
+    void publishEngineState (int rateIndex) noexcept;
+#ifdef NAMFORGE_ENGINE_TEST_HOOKS
+    std::optional<namforge::CpuTier> testTier;
+#endif
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (NamForgeKrakenDemoAudioProcessor)
 };

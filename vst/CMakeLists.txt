@@ -49,9 +49,9 @@ target_compile_definitions(NamForgeKrakenDemo PRIVATE
     JUCE_USE_CURL=0
 )
 
-# The inference core selects its SIMD path at compile time via __AVX2__.
+# No /arch flag: NamEngine picks its SSE2 / AVX / AVX2+FMA kernel at run time (CPUID), so the
+# plugin runs on any x64 CPU. /fp:fast stays; NamParamDual protects itself with float_control pragmas.
 target_compile_options(NamForgeKrakenDemo PRIVATE
-    $<$<CXX_COMPILER_ID:MSVC>:/arch:AVX2>
     $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
 )
 
@@ -80,13 +80,14 @@ target_include_directories(NamForgeSelfTest PRIVATE
     Source
 )
 
+# The forced-CPU-tier engine-state checks need the engine's test hooks; every TU of this target has them.
 target_compile_definitions(NamForgeSelfTest PRIVATE
+    NAMFORGE_ENGINE_TEST_HOOKS=1
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
 )
 
 target_compile_options(NamForgeSelfTest PRIVATE
-    $<$<CXX_COMPILER_ID:MSVC>:/arch:AVX2>
     $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
 )
 
@@ -113,14 +114,15 @@ target_include_directories(NamForgeUiShot PRIVATE
     Source
 )
 
+# The forced-CPU-tier engine-state checks need the engine's test hooks; every TU of this target has them.
 target_compile_definitions(NamForgeUiShot PRIVATE
+    NAMFORGE_ENGINE_TEST_HOOKS=1
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_MODAL_LOOPS_PERMITTED=1
 )
 
 target_compile_options(NamForgeUiShot PRIVATE
-    $<$<CXX_COMPILER_ID:MSVC>:/arch:AVX2>
     $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
 )
 

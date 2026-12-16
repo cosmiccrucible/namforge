@@ -262,13 +262,18 @@ void NamForgeTestPluginAudioProcessor::processChunk (juce::AudioBuffer<float>& b
             const float d = (1.0f + drive[s] * 0.4f) * qualityFactor;
 
             // ================= REPLACE THIS BLOCK =================
-            // Placeholder stage. Swap in your model, e.g.:
-            //   namforge::NamA2DualCore core;
-            //   core.load (model::kDesc, &modelEco::kDesc);
-            //   core.setModelParam (0, axis0);
+            // Placeholder stage. Swap in your model with the shared engine
+            // (Source/Models/nam, copied in by the generator), e.g.:
+            //   #include "nam/NamEngine.h"   // in PluginProcessor.h
+            //   namforge::NamEngine core;    // one per channel (and per rate)
+            //   core.load (model::kDesc, &modelEco::kDesc);       // constructor or prepareToPlay
+            //   core.prepare (48000.0, maxBlock, scale);          // prepareToPlay; check the bool
+            //   core.setModelParam (0, axis0);                     // or setModelParams for groups
             //   core.setQualityMode (standard[s] ? 1 : 0);
-            //   core.process (x, x, numSamples);
-            // Models need prepare()/reset() in prepareToPlay, not here.
+            //   core.process (x, x, numSamples);                   // in place is fine
+            // load()/prepare() allocate: call them in prepareToPlay, never here.
+            // qualityMode() reports the engine heard; fullLocked() is true when
+            // the CPU cannot run Full at this rate (Eco plays instead).
             for (int i = 0; i < numSamples; ++i)
                 x[i] = std::tanh (x[i] * d);
             // ================= END REPLACE =================

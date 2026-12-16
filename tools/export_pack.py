@@ -16,6 +16,7 @@ import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
+from enginecopy import copy_core_and_engine
 from nam_to_cpp import convert as convert_nam_to_cpp
 from packmeta import (
     ROOT,
@@ -50,7 +51,7 @@ def main() -> int:
     header_name = f"{args.name}Weights.h"
     header_dir = pack / "src"
     header_dir.mkdir(exist_ok=True)
-    shutil.copy2(ROOT / "cpp" / "NamA2Core.h", header_dir / "NamA2Core.h")
+    copy_core_and_engine(header_dir)
     convert_nam_to_cpp(target_nam, header_dir / header_name, args.name)
 
     cfg = data.get("config", {})
@@ -103,7 +104,8 @@ NAM Forge model pack ({manifest['model_type']}, {args.quality}).
 
 - `{target_nam.name}` — NAM model
 - `src/{header_name}` — generated C++ weights/descriptor
-- `src/NamA2Core.h` — framework-free inference core
+- `src/NamA2Core.h`, `src/NamA2DualCore.h` — framework-free inference cores
+- `src/nam/` — header-only `namforge::NamEngine` front (include `src/nam/NamEngine.h`)
 - `params.json` — v2 manifest: models, axes, latency and provenance
 
 Latency: {manifest['latency_samples']} samples at the model rate.
@@ -121,6 +123,8 @@ Capture trim: {args.delay} samples.
         "- Neural Amp Modeler / NeuralAmpModelerCore: MIT, Copyright Steven Atkinson.\n"
         "- neural-amp-modeler-parametric / NeuralAmpModelerCoreParametric: MIT, "
         "Copyright Steven Atkinson and Phillip Self.\n"
+        "- nam-a2-engine (TONE3000, header-only engine in `src/nam/`): MIT, "
+        "Copyright (c) 2026 TONE3000; see `src/nam/LICENSE-nam-a2-engine`.\n"
         "- NAM Forge integration code: GPL-3.0-or-later.\n",
     )
 
