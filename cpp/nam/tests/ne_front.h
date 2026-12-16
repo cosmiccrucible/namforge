@@ -36,7 +36,10 @@ constexpr const char* kKrakenFull = "p_KrakenParametric_KrakenParametric";
 constexpr const char* kKrakenEco = "p_KrakenParametric_KrakenParametricEco";
 constexpr const char* kPeaveyFull = "p_Peavey6505Parametric_Peavey6505Parametric";
 constexpr const char* kPeaveyEco = "p_Peavey6505Parametric_Peavey6505ParametricEco";
-constexpr const char* kR5P5 = "p_PeaveyR5P5Static_PeaveyR5P5Static";
+// Fallback-path fixture: a non-A2 shape (8 layers, 4 channels), static (input_channels 1, 0 knobs).
+constexpr const char* kFallbackStatic = "g_StaticProbe";
+// A2-shaped static fixture (23 layers, 8 channels, input_channels 1, 0 knobs).
+constexpr const char* kStaticA2 = "g_KrakenFull";
 
 inline void backendTable()
 {
@@ -57,9 +60,9 @@ inline void backendTable()
   }
   chk(bad == 0, "backend choice matches the A2 fit rule for every descriptor", "a2=" + std::to_string(a2) + " legacy=" + std::to_string(legacy));
   NamEngine r;
-  r.load(D(kR5P5));
-  chk(!r.usesA2Engine() && r.loaded() && r.numParams() == 0, "Peavey R5P5 static takes the NamA2Core fallback");
-  for (const char* id : {"p_KrakenFullStatic_KrakenFullStatic", "p_KrakenMidStatic_KrakenMidStatic", "p_KrakenMinStatic_KrakenMinStatic"})
+  r.load(D(kFallbackStatic));
+  chk(!r.usesA2Engine() && r.loaded() && r.numParams() == 0, "non-A2 static model (StaticProbe) takes the NamA2Core fallback");
+  for (const char* id : {kStaticA2})
   {
     NamEngine s;
     s.load(D(id));
@@ -171,7 +174,7 @@ inline void blocksAndInPlace(const std::vector<float>& in)
 {
   struct Case { const char* name; const char* full; const char* eco; };
   const Case cases[] = {{"Kraken pair", kKrakenFull, kKrakenEco}, {"Peavey pair", kPeaveyFull, kPeaveyEco}, {"Kraken Full only", kKrakenFull, nullptr},
-                        {"R5P5 fallback", kR5P5, nullptr}, {"Kraken Full static", "p_KrakenFullStatic_KrakenFullStatic", nullptr}};
+                        {"static fallback", kFallbackStatic, nullptr}, {"Kraken Full static", kStaticA2, nullptr}};
   const int total = 20000, req = 1024;
   for (const Case& c : cases)
     for (int scale : {1, 4})
@@ -224,7 +227,7 @@ inline void allocations(const std::vector<float>& in)
 {
   struct Case { const char* name; const char* full; const char* eco; };
   const Case cases[] = {{"Kraken pair", kKrakenFull, kKrakenEco}, {"Peavey pair", kPeaveyFull, kPeaveyEco}, {"Kraken Full only", kKrakenFull, nullptr},
-                        {"R5P5 fallback", kR5P5, nullptr}};
+                        {"static fallback", kFallbackStatic, nullptr}};
   for (const Case& c : cases)
     for (int scale : {1, 4})
     {
@@ -272,7 +275,7 @@ inline void lifecycle(const std::vector<float>& in)
     e.process(in.data(), o.data(), 256);
     const bool z2 = allZero(o);
     NamEngine l; // the fallback has no scale limit
-    l.load(D(kR5P5));
+    l.load(D(kFallbackStatic));
     const bool pl = l.prepare(48000.0, 512, 17);
     chk(z1 && p0 && !p17 && z2 && pl, "unprepared / failed prepare outputs zeros; scale 0 is 1; scale 17 fails the A2 backend only", "");
   }
@@ -282,7 +285,7 @@ inline void lifecycle(const std::vector<float>& in)
     e.load(D(kKrakenFull), &D(kKrakenEco));
     e.prepare(48000.0, 512, 1);
     const int np1 = e.numParams();
-    e.load(D(kR5P5));
+    e.load(D(kFallbackStatic));
     const bool legacyNow = !e.usesA2Engine() && !e.hasEco() && e.numParams() == 0 && !e.prepared();
     e.prepare(48000.0, 512, 1);
     e.prepare(48000.0, 256, 2);

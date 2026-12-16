@@ -96,8 +96,8 @@ export subprocesses are mocked.
 
 ## Model packs
 
-Reference packs (Peavey 6505 parametric Standard/Eco, Kraken static Full/Mid/Min,
-Kraken parametric Standard/Eco, R5P5 static), their generated headers, the HISE
+Reference packs (Peavey 6505 parametric Standard/Eco, Kraken parametric
+Standard/Eco), their generated headers, the HISE
 scriptnode nodes and the pack verification/evaluation pipeline live in the
 **private** models repository. They are published per plugin when a plugin is
 released, not from this repository. `docs/pack-format.md` describes the format

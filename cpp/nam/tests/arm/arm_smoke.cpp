@@ -1,5 +1,5 @@
 // arm64 smoke test for NamEngine.h: prints the dispatched tier, checks Kraken Full + Eco against the old
-// NamA2Core, and checks that the R5P5-like fallback model (StaticProbe, 8 layers, tanh) is bit-identical.
+// NamA2Core, and checks that the non-A2 fallback model (StaticProbe, 8 layers, tanh) is bit-identical.
 #include "nam/NamEngine.h"
 #include "KrakenParametricWeights.h"
 #include "KrakenParametricEcoWeights.h"

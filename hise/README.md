@@ -6,8 +6,6 @@ private models repository:
 ```text
 namforge-models/hise/DspNetworks/ThirdParty/NamA2/
   NamA2Peavey.h            parametric node (R/P + Input/Output/Mix/Quality/Bypass)
-  NamA2StaticR5P5.h        Peavey static node
-  NamA2KrakenFull/Mid/Min.h
   NamA2KrakenParametric.h  Gain 0-10 + global controls
   node_properties.json
   src/                     NamA2Core.h, NamA2DualCore.h, generated weight headers
@@ -26,7 +24,7 @@ Check the layout against the maintainer's HISE build before the first project:
 this fork's `BackendDllManager::getThirdPartyFiles` discovers `.h` files
 non-recursively at `ThirdParty/*.h` with shared code in `ThirdParty/src/`, while
 the nodes are currently grouped under a vendor subfolder. If the build expects
-the flat layout, move the six node headers and `node_properties.json` up one
+the flat layout, move the two node headers and `node_properties.json` up one
 level.
 
 ## Model rate

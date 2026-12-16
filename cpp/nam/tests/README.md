@@ -37,7 +37,7 @@ share namespace names).
 - `info`: dispatched ISA and tier of this build.
 - `parity`: `NamEngine` against the old `NamA2Core` for every descriptor, scales 1/2/4, block sizes
   1/64/128/1000/4000, knobs min/mid/max/mixed and a mid-stream jump, both qualities for Full+Eco pairs. A2
-  rows pass at <= -110 dB ESR; fallback rows (Peavey R5P5 and other non-A2 shapes) must be bit-identical.
+  rows pass at <= -110 dB ESR; fallback rows (StaticProbe, PeaveyEco6 and other non-A2 shapes) must be bit-identical.
 - `front`: `NamEngine` API behaviour (backend choice, static models, missing Eco, quality default and meaning,
   oversized and in-place blocks, allocation, lifecycle, groups).
 - `policy`, `group`, `nan`, `clamp`, `xfade`, `alloc`, `stress`, `guard`: suites ported from the prototype
