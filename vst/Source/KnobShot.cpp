@@ -8,6 +8,7 @@
 // that the fixed light does not rotate with the body.
 
 #include "Knobs/Knobs.h"
+#include "CrucibleFont.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -58,6 +59,16 @@ namespace
                                float sliderPos, float rotaryStartAngle,
                                float rotaryEndAngle, juce::Slider& slider) override
         {
+            // Same rule as HISE's RotatingLookAndFeel: a model with fixed
+            // parts draws its own rotation from the real value.
+            if (raw != nullptr && raw->handlesOwnRotation())
+            {
+                raw->setLightPreRotation (0.0f);
+                inner->drawRotarySlider (g, x, y, width, height, sliderPos,
+                                         rotaryStartAngle, rotaryEndAngle, slider);
+                return;
+            }
+
             const auto bounds = juce::Rectangle<int> (x, y, width, height).toFloat();
             const float mid = (rotaryStartAngle + rotaryEndAngle) * 0.5f;
             const float angle = rotaryStartAngle
@@ -121,6 +132,7 @@ juce::LookAndFeel* createEngineKnobLookAndFeel (const juce::String& model,
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    crucibleFont::install();
 
     const int knobSize = 560;
     const int gap      = 24;
@@ -208,7 +220,9 @@ int main (int argc, char** argv)
         const bool isLocket    = (model == "locket");
         const bool isDimple    = (model == "dimple");
         const bool isSepto     = (model == "septo" || model == "septo-skirted");
+        const bool isChunky    = (model == "chunky");
         const bool isSeventysix = (model == "seventysix" || model == "seventysix-skirted");
+        const bool isEncoder    = (model == "encoder");
 
         const juce::String finishName = argc > 4 ? juce::String (argv[4])
                                                  : juce::String();
@@ -316,6 +330,9 @@ int main (int argc, char** argv)
         {
             auto knob = std::make_unique<AmericanLookAndFeel>();
             applyFinish (*knob);
+
+            if (metalName.isNotEmpty() && foundMetal)
+                knob->setMetalFinish (metal);
             laf = std::move (knob);
         }
         else if (isSpaceship)
@@ -340,6 +357,12 @@ int main (int argc, char** argv)
             applyFinish (*knob);
             laf = std::move (knob);
         }
+        else if (isChunky)
+        {
+            auto knob = std::make_unique<ChunkyLookAndFeel>();
+            applyFinish (*knob);
+            laf = std::move (knob);
+        }
         else if (isSepto)
         {
             std::unique_ptr<SeptoKnobLookAndFeel> knob;
@@ -349,6 +372,12 @@ int main (int argc, char** argv)
             else
                 knob = std::make_unique<SeptoSkirtedLookAndFeel>();
 
+            applyFinish (*knob);
+            laf = std::move (knob);
+        }
+        else if (isEncoder)
+        {
+            auto knob = std::make_unique<EncoderLookAndFeel>();
             applyFinish (*knob);
             laf = std::move (knob);
         }
@@ -425,6 +454,15 @@ int main (int argc, char** argv)
             }
 
             laf = std::move (japan);
+        }
+
+        // Plastic grain trial: NAMFORGE_PLASTIC_TEXTURE=0..1 (direct renders).
+        {
+            const auto tex = juce::SystemStats::getEnvironmentVariable ("NAMFORGE_PLASTIC_TEXTURE", {});
+
+            if (tex.isNotEmpty())
+                if (auto* k = dynamic_cast<KnobLookAndFeel*> (laf.get()))
+                    k->setPlasticTexture (tex.getFloatValue());
         }
 
         if (engineCopy)

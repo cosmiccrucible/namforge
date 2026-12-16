@@ -13,6 +13,7 @@
 // covers the geometry options: orientation, arc sweep and needle sizes.
 
 #include "Meters/Meters.h"
+#include "CrucibleFont.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -1055,6 +1056,7 @@ namespace
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    crucibleFont::install();
 
     if (argc > 1 && juce::String (argv[1]) == "--ballistics")
         return runBallistics();

@@ -160,6 +160,39 @@ keeps the musical knobs on the left and the plumbing on the right.
 | Status / warning text | `0xffe8c84a` |
 | Meter bar background | `0xff101010` |
 
+### Font
+
+All UI text uses **Crucible Display**, an original display face (CompLens /
+Cosmic Crucible Engineering) that is safe to ship in the public repo. It comes
+in two weights, **Regular** and **Bold**, embedded as binary data
+(`Resources/fonts/CrucibleDisplay.ttf` and `CrucibleDisplay-Bold.ttf`, copied
+by the template) and installed as the default sans-serif typeface by
+`Source/CrucibleFont.h` (`crucibleFont::install()`, called from the editor
+constructor; safe to call repeatedly). The header installs a small
+`LookAndFeel_V4` subclass as the default look and feel whose
+`getTypefaceForFont` returns the Bold face for bold fonts (`.boldened()`,
+`withStyle ("Bold")`) and Regular otherwise, so plain `juce::FontOptions (size)`
+calls pick it up; do not name another typeface. Panel titles are bold. JUCE
+resolves every font through the default look and feel, so text drawn inside the
+knob and meter `LookAndFeel`s also uses Crucible Display (their bold numerals
+and "dB" get the Bold face). Italic gets the upright face.
+
+The face has real lowercase (x-height 7 of 10 grid units, ascenders to 10,
+descenders to -3), so case now matters: write UI strings that should look
+all-caps in capitals (`MONO`, `STD`), and keep unit spellings in their correct
+case (`dBu`, `dBFS`, `dB`, `kHz`). Bold is a heavier stroke on the same
+skeletons (stroke 136 against 92 units of 1000 em, wider side bearings); its
+lowercase counters are small, so prefer Regular for body text under about 12 px
+and use Bold for titles. Source: `compressionanalysis/wizard/tools/make_display_font.py`
+(`python make_display_font.py out.ttf [specimen.png] [--bold]`); the copies in
+`vst/Resources/fonts` are the ones this module ships. The wizard's own copy
+(`compressionanalysis/wizard/Resources/skin`) is a separate file.
+
+The font covers **all 95 printable ASCII characters** (0x20-0x7E, including
+`$ ^ { }` and the backtick) and nothing outside ASCII (no x sign, en/em dash,
+degree, plus-minus, micro, arrows). Draw only ASCII in UI strings and use ASCII
+equivalents ("x", "-", "+/-", "deg", "u").
+
 ### Knobs — Japan family
 
 Fluted black body, spun-aluminium cap and a white position dot, **no value

@@ -20,6 +20,15 @@ else()
     FetchContent_MakeAvailable(JUCE)
 endif()
 
+# Crucible Display (Regular + Bold), the default UI typeface (Source/CrucibleFont.h).
+juce_add_binary_data({{TARGET}}Fonts
+    HEADER_NAME BinaryData.h
+    NAMESPACE   NamForgeFontData
+    SOURCES     Resources/fonts/CrucibleDisplay.ttf
+                Resources/fonts/CrucibleDisplay-Bold.ttf
+)
+set_target_properties({{TARGET}}Fonts PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # ---------------------------------------------------------------------------
 # Plugin target
 # ---------------------------------------------------------------------------
@@ -57,6 +66,7 @@ target_compile_options({{TARGET}} PRIVATE
 
 target_link_libraries({{TARGET}}
     PRIVATE
+        {{TARGET}}Fonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -89,6 +99,7 @@ target_compile_options({{TARGET}}SelfTest PRIVATE
 
 target_link_libraries({{TARGET}}SelfTest
     PRIVATE
+        {{TARGET}}Fonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -118,6 +129,7 @@ target_compile_options({{TARGET}}UiShot PRIVATE
 
 target_link_libraries({{TARGET}}UiShot
     PRIVATE
+        {{TARGET}}Fonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC

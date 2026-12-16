@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "CrucibleFont.h"
 
 NamForgeTestPluginAudioProcessorEditor::NamForgeTestPluginAudioProcessorEditor (
     NamForgeTestPluginAudioProcessor& p)
@@ -7,6 +8,7 @@ NamForgeTestPluginAudioProcessorEditor::NamForgeTestPluginAudioProcessorEditor (
     // Japan, non-skirted. The skirted model is JapanSkirtedLookAndFeel; any
     // model in Knobs/Knobs.h can be swapped in here. Call
     // knobLaf.setPlasticFinish (KnobFinish::modernBlue) to recolour the plastic.
+    crucibleFont::install();  // Crucible Display as the default sans typeface
     setLookAndFeel (&knobLaf);
 
     configureKnob (inputSlider,      inputLabel,      "INPUT");
@@ -142,8 +144,8 @@ void NamForgeTestPluginAudioProcessorEditor::resized()
 
         layoutKnob (inputLabel, inputSlider, top.removeFromLeft (84));
 
-        auto modeCol = top.removeFromRight (68);
-        monoButton.setBounds (modeCol.withSizeKeepingCentre (68, 26));
+        auto modeCol = top.removeFromRight (78);
+        monoButton.setBounds (modeCol.withSizeKeepingCentre (78, 26));
 
         inputMeter.setBounds (top.reduced (10, 10));
     }
@@ -204,8 +206,8 @@ void NamForgeTestPluginAudioProcessorEditor::resized()
 
         layoutKnob (outputLabel, outputSlider, bottom.removeFromLeft (84));
 
-        auto modeCol = bottom.removeFromRight (68);
-        bypassButton.setBounds (modeCol.withSizeKeepingCentre (68, 26));
+        auto modeCol = bottom.removeFromRight (78);
+        bypassButton.setBounds (modeCol.withSizeKeepingCentre (78, 26));
 
         outputMeter.setBounds (bottom.reduced (10, 10));
     }
