@@ -20,12 +20,15 @@ else()
     FetchContent_MakeAvailable(JUCE)
 endif()
 
-# Crucible Display (Regular + Bold), the default UI typeface (Source/CrucibleFont.h).
+# Crucible Display (Regular + Bold), the default UI typeface (Source/CrucibleFont.h),
+# and the wood frame images of the skin (Source/CrucibleSkin.h; symbols frame_rgb_jpg, frame_alpha_png).
 juce_add_binary_data({{TARGET}}Fonts
     HEADER_NAME BinaryData.h
     NAMESPACE   NamForgeFontData
     SOURCES     Resources/fonts/CrucibleDisplay.ttf
                 Resources/fonts/CrucibleDisplay-Bold.ttf
+                Resources/skin/frame_rgb.jpg
+                Resources/skin/frame_alpha.png
 )
 set_target_properties({{TARGET}}Fonts PROPERTIES POSITION_INDEPENDENT_CODE ON)
 

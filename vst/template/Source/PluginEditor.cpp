@@ -1,5 +1,12 @@
 #include "PluginEditor.h"
-#include "CrucibleFont.h"
+#include "CrucibleSkin.h"
+
+namespace
+{
+    // title 44 + 8 + input row 100 + 8 + band 44 + 8 + panels 3 x 116 + 2 x 8 + status strip 18
+    // + band 44 + 8 + output row 100 + 8 + footer 44
+    constexpr int kWindowHeight = 798;
+}
 
 NamForgeTestPluginAudioProcessorEditor::NamForgeTestPluginAudioProcessorEditor (
     NamForgeTestPluginAudioProcessor& p)
@@ -8,8 +15,9 @@ NamForgeTestPluginAudioProcessorEditor::NamForgeTestPluginAudioProcessorEditor (
     // Japan, non-skirted. The skirted model is JapanSkirtedLookAndFeel; any
     // model in Knobs/Knobs.h can be swapped in here. Call
     // knobLaf.setPlasticFinish (KnobFinish::modernBlue) to recolour the plastic.
-    crucibleFont::install();  // Crucible Display as the default sans typeface
-    setLookAndFeel (&knobLaf);
+    // Crucible Display as the default sans typeface, with the wizard skin's buttons and screens. The knob
+    // look and feel is set on the sliders only (configureKnob), so buttons and labels inherit the skin.
+    crucibleSkin::install();
 
     configureKnob (inputSlider,      inputLabel,      "INPUT");
     configureKnob (outputSlider,     outputLabel,     "OUTPUT");
@@ -37,7 +45,7 @@ NamForgeTestPluginAudioProcessorEditor::NamForgeTestPluginAudioProcessorEditor (
     addAndMakeVisible (outputMeter);
 
     statusLabel.setJustificationType (juce::Justification::centredRight);
-    statusLabel.setColour (juce::Label::textColourId, juce::Colour (0xffe8c84a));
+    statusLabel.setColour (juce::Label::textColourId, crucibleSkin::accent);
     addAndMakeVisible (statusLabel);
 
     auto& state = proc.apvts;
@@ -60,22 +68,27 @@ NamForgeTestPluginAudioProcessorEditor::NamForgeTestPluginAudioProcessorEditor (
     stageQualityAtt[0] = std::make_unique<ButtonAtt> (state, "stage1Quality", stageQualityButton[0]);
     stageQualityAtt[1] = std::make_unique<ButtonAtt> (state, "stage2Quality", stageQualityButton[1]);
 
-    setSize (560, 616);
+    // The 560-wide control rows sit between the wood rails; the height is the title bar, the input row, a wooden
+    // band, three 116 px panels with the status strip, a second band, the output row and the footer bar.
+    setSize (560 + 2 * crucibleSkin::frameSide, kWindowHeight);
     startTimerHz (10);
 }
 
 NamForgeTestPluginAudioProcessorEditor::~NamForgeTestPluginAudioProcessorEditor()
 {
-    setLookAndFeel (nullptr);
+    for (auto* c : getChildren())
+        if (auto* s = dynamic_cast<juce::Slider*> (c))
+            s->setLookAndFeel (nullptr);
 }
 
 void NamForgeTestPluginAudioProcessorEditor::configureKnob (juce::Slider& slider,
                                                             juce::Label& label,
                                                             const juce::String& text)
 {
+    slider.setLookAndFeel (&knobLaf);
     slider.setSliderStyle (juce::Slider::RotaryVerticalDrag);
-    slider.setRotaryParameters (juce::MathConstants<float>::pi * 0.75f,
-                                juce::MathConstants<float>::pi * 2.25f,
+    slider.setRotaryParameters (juce::MathConstants<float>::pi * 1.2f,
+                                juce::MathConstants<float>::pi * 2.8f,
                                 true);
     slider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     slider.setName (text + " knob");
@@ -83,7 +96,7 @@ void NamForgeTestPluginAudioProcessorEditor::configureKnob (juce::Slider& slider
 
     label.setText (text, juce::dontSendNotification);
     label.setJustificationType (juce::Justification::centred);
-    label.setColour (juce::Label::textColourId, juce::Colour (0xffb4b4b4));
+    label.setColour (juce::Label::textColourId, crucibleSkin::labelText);
     label.setFont (juce::Font (juce::FontOptions (10.0f)));
     addAndMakeVisible (label);
 }
@@ -108,18 +121,11 @@ void NamForgeTestPluginAudioProcessorEditor::timerCallback()
 
 void NamForgeTestPluginAudioProcessorEditor::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colour (0xff1e1e1e));
+    crucibleSkin::drawBrushedMetal (g, getLocalBounds());
 
     auto drawPanel = [&g] (juce::Rectangle<int> r, const juce::String& title)
     {
-        g.setColour (juce::Colour (0xff262626));
-        g.fillRoundedRectangle (r.toFloat(), 4.0f);
-        g.setColour (juce::Colour (0xff3c3c3c));
-        g.drawRoundedRectangle (r.toFloat(), 4.0f, 1.0f);
-
-        g.setColour (juce::Colour (0xff8f8f8f));
-        g.setFont (juce::Font (juce::FontOptions (10.0f)).boldened());
-        g.drawText (title, r.removeFromTop (16).reduced (8, 0), juce::Justification::centredLeft);
+        crucibleSkin::drawPanel (g, r, title);
     };
 
     drawPanel (stageArea[0], "STAGE 1");
@@ -127,9 +133,17 @@ void NamForgeTestPluginAudioProcessorEditor::paint (juce::Graphics& g)
     drawPanel (stageArea[1], "STAGE 2");
 }
 
+void NamForgeTestPluginAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
+{
+    crucibleSkin::drawFrame (g, getLocalBounds(), proc.getName().toUpperCase(), "COSMIC CRUCIBLE ENGINEERING",
+                             { bandY[0], bandY[1] });
+}
+
 void NamForgeTestPluginAudioProcessorEditor::resized()
 {
-    auto area = getLocalBounds().reduced (10);
+    auto area = getLocalBounds().reduced (crucibleSkin::frameSide + 10, 0);
+    area.removeFromTop (crucibleSkin::frameTitle + 8);
+    area.removeFromBottom (crucibleSkin::frameFoot + 8);
 
     auto layoutKnob = [] (juce::Label& l, juce::Slider& s, juce::Rectangle<int> r)
     {
@@ -151,6 +165,8 @@ void NamForgeTestPluginAudioProcessorEditor::resized()
     }
 
     area.removeFromTop (8);
+    bandY[0] = area.getY();                           // wooden band below the input row
+    area.removeFromTop (crucibleSkin::frameBand + 8);
 
     // ---- stage 1: drive, quality
     stageArea[0] = area.removeFromTop (116);
@@ -198,7 +214,9 @@ void NamForgeTestPluginAudioProcessorEditor::resized()
         stageQualityButton[1].setBounds (qualCol.withSizeKeepingCentre (62, 26));
     }
 
-    area.removeFromTop (8);
+    statusLabel.setBounds (area.removeFromTop (18));   // status strip under the last panel; empty text draws nothing
+    bandY[1] = area.getY();                           // wooden band above the output row
+    area.removeFromTop (crucibleSkin::frameBand + 8);
 
     // ---- bottom row: output knob | meter | bypass
     {
@@ -212,5 +230,4 @@ void NamForgeTestPluginAudioProcessorEditor::resized()
         outputMeter.setBounds (bottom.reduced (10, 10));
     }
 
-    statusLabel.setBounds (getLocalBounds().removeFromBottom (16).reduced (10, 0));
 }

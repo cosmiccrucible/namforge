@@ -2,7 +2,9 @@
 // Write to a NEW filename each run: re-rendering to the same path can serve
 // stale content on this machine.
 //
-//   build-vst\<Target>UiShot_artefacts\Release\<Target>UiShot.exe  out-1.png
+//   build-vst\<Target>UiShot_artefacts\Release\<Target>UiShot.exe  out-1.png [--level=<dBFS>]
+//
+// --level=<dBFS> sets the peak of the 196 Hz test tone fed to the meters (default -12).
 
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
@@ -19,6 +21,16 @@ int main (int argc, char** argv)
     proc.setPlayConfigDetails (2, 2, 48000.0, 128);
     proc.prepareToPlay (48000.0, 128);
 
+    float amplitude = 0.25f;   // -12 dBFS
+
+    for (int a = 2; a < argc; ++a)
+    {
+        const juce::String arg (argv[a]);
+
+        if (arg.startsWith ("--level="))
+            amplitude = juce::Decibels::decibelsToGain (arg.fromFirstOccurrenceOf ("=", false, false).getFloatValue());
+    }
+
     std::unique_ptr<juce::AudioProcessorEditor> editor (proc.createEditor());
     // Use the editor's own preferred size rather than forcing one.
 
@@ -31,7 +43,7 @@ int main (int argc, char** argv)
     {
         for (int s = 0; s < 128; ++s)
         {
-            const float v = 0.25f * (float) std::sin (phase);
+            const float v = amplitude * (float) std::sin (phase);
             phase += 2.0 * 3.14159265358979 * 196.0 / 48000.0;
             buffer.setSample (0, s, v);
             buffer.setSample (1, s, v);

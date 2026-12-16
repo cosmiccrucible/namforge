@@ -17,12 +17,15 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(JUCE)
 
-# Crucible Display (Regular + Bold), the default UI typeface for every target (Source/CrucibleFont.h).
+# Crucible Display (Regular + Bold), the default UI typeface for every target (Source/CrucibleFont.h),
+# and the wood frame images of the skin (Source/CrucibleSkin.h; symbols frame_rgb_jpg, frame_alpha_png).
 juce_add_binary_data(NamForgeFonts
     HEADER_NAME BinaryData.h
     NAMESPACE   NamForgeFontData
     SOURCES     Resources/fonts/CrucibleDisplay.ttf
                 Resources/fonts/CrucibleDisplay-Bold.ttf
+                Resources/skin/frame_rgb.jpg
+                Resources/skin/frame_alpha.png
 )
 set_target_properties(NamForgeFonts PROPERTIES POSITION_INDEPENDENT_CODE ON)
 

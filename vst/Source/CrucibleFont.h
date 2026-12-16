@@ -19,10 +19,13 @@
 // through this default, so it uses Crucible Display too. The look and feel is
 // DeletedAtShutdown, so JUCE destroys it before the Desktop singleton that
 // holds the default pointer, and it clears its own static pointer.
+//
+// CrucibleLookAndFeel is not final: CrucibleSkin.h derives the skinned look
+// (bevel buttons, recessed screens) from it, and installs that one instead.
 namespace crucibleFont
 {
-    class CrucibleLookAndFeel final : public juce::LookAndFeel_V4,
-                                      private juce::DeletedAtShutdown
+    class CrucibleLookAndFeel : public juce::LookAndFeel_V4,
+                                private juce::DeletedAtShutdown
     {
     public:
         static CrucibleLookAndFeel*& instance() noexcept
@@ -62,7 +65,7 @@ namespace crucibleFont
             return juce::LookAndFeel_V4::getTypefaceForFont (font);
         }
 
-    private:
+    protected:
         juce::Typeface::Ptr regular, bold;
     };
 

@@ -2,7 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-#include "LedMeter.h"
+#include "CrucibleSkin.h"
 #include "Knobs/JapanLookAndFeel.h"
 #include "PluginProcessor.h"
 
@@ -14,13 +14,14 @@ public:
     ~NamForgeKrakenDemoAudioProcessorEditor() override;
 
     void paint (juce::Graphics&) override;
+    void paintOverChildren (juce::Graphics&) override;   // the wood frame
     void resized() override;
 
 private:
     void timerCallback() override;
     void configureKnob (juce::Slider&, juce::Label&, const juce::String& text);
 
-    // Declared first so it outlives every slider that inherits it.
+    // Declared first so it outlives the sliders it is set on (configureKnob).
     JapanLookAndFeel knobLaf;
 
     NamForgeKrakenDemoAudioProcessor& proc;
@@ -60,10 +61,11 @@ private:
 
     juce::Label statusLabel;
 
-    LedMeter inputMeter  { [this] { return proc.readInputPeak(); } };
-    LedMeter outputMeter { [this] { return proc.readOutputPeak(); } };
+    crucibleSkin::LevelMeter inputMeter  { [this] { return proc.readInputPeak(); } };
+    crucibleSkin::LevelMeter outputMeter { [this] { return proc.readOutputPeak(); } };
 
     juce::Rectangle<int> krakenArea, eqArea, peaveyArea;
+    int bandY[2] = { 0, 0 };   // top edges of the two wooden bands (set in resized)
 
     using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;

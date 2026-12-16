@@ -6,7 +6,11 @@ into `Source/Knobs`, so copying `vst/template` by hand does not give a plugin
 that builds. It does carry `Resources/fonts/CrucibleDisplay.ttf` and
 `CrucibleDisplay-Bold.ttf` (embedded by
 CMake as the default UI font, see the style guide's Font section) and
-`Source/CrucibleFont.h`.
+`Source/CrucibleFont.h`. The wizard skin (brushed metal, wood frame, bevel buttons,
+segmented LED meters, wooden bands between rows; window 640 x 798) is `Source/CrucibleSkin.h`, with the frame images in
+`Resources/skin` and the meter library in `Source/Meters` (a byte-identical copy of
+`vst/Source/Meters`); `CrucibleSkin.h` and `CrucibleFont.h` are byte-identical to
+`vst/Source`. `LedMeter.h` is no longer used by the editor.
 Implements the mandatory feature set in
 [docs/test-plugin-style-guide.md](../../docs/test-plugin-style-guide.md).
 

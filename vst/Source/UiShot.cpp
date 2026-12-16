@@ -1,5 +1,7 @@
 // Renders the plugin editor to a PNG without a DAW, for visual checks.
-// Usage: NamForgeUiShot.exe [output.png] [--force-sse2-2x]
+// Usage: NamForgeUiShot.exe [output.png] [--force-sse2-2x] [--level=<dBFS>]
+// --level=<dBFS> sets the peak of the 196 Hz test tone fed to the meters (default -12).
+// Write to a NEW filename each run: UiShot appends to an existing PNG.
 // --force-sse2-2x pretends an SSE2-only CPU with 2x oversampling on, so Standard is locked (label "ECO (CPU)").
 
 #include "PluginProcessor.h"
@@ -16,7 +18,20 @@ int main (int argc, char** argv)
     NamForgeKrakenDemoAudioProcessor proc;
     proc.setPlayConfigDetails (2, 2, 48000.0, 128);
 
-    if (argc > 2 && juce::String (argv[2]) == "--force-sse2-2x")
+    float amplitude = 0.25f;   // -12 dBFS
+    bool forceSse2 = false;
+
+    for (int a = 2; a < argc; ++a)
+    {
+        const juce::String arg (argv[a]);
+
+        if (arg == "--force-sse2-2x")
+            forceSse2 = true;
+        else if (arg.startsWith ("--level="))
+            amplitude = juce::Decibels::decibelsToGain (arg.fromFirstOccurrenceOf ("=", false, false).getFloatValue());
+    }
+
+    if (forceSse2)
     {
         if (auto* rp = proc.apvts.getParameter ("oversampling2x"))
             rp->setValueNotifyingHost (1.0f);
@@ -41,7 +56,7 @@ int main (int argc, char** argv)
     {
         for (int s = 0; s < 128; ++s)
         {
-            const float v = 0.25f * (float) std::sin (phase);
+            const float v = amplitude * (float) std::sin (phase);
             phase += 2.0 * 3.14159265358979 * 196.0 / 48000.0;
             buffer.setSample (0, s, v);
             buffer.setSample (1, s, v);

@@ -2,14 +2,16 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "CrucibleSkin.h"
 #include "Knobs/JapanLookAndFeel.h"
-#include "LedMeter.h"
 #include "PluginProcessor.h"
 
 /**
     Editor scaffold implementing docs/test-plugin-style-guide.md:
-    input row, one bordered panel per stage, output row, guitar knobs,
-    LED meters with dBu/dBFS scale. No value readouts.
+    input row, one engraved metal panel per stage, output row, guitar knobs,
+    segmented LED meters with dBu/dBFS scale, all inside the wizard skin
+    (brushed metal, wood frame, bevel buttons; CrucibleSkin.h). No value
+    readouts.
 */
 class NamForgeTestPluginAudioProcessorEditor : public juce::AudioProcessorEditor,
                                                private juce::Timer
@@ -19,13 +21,14 @@ public:
     ~NamForgeTestPluginAudioProcessorEditor() override;
 
     void paint (juce::Graphics&) override;
+    void paintOverChildren (juce::Graphics&) override;   // the wood frame
     void resized() override;
 
 private:
     void timerCallback() override;
     void configureKnob (juce::Slider&, juce::Label&, const juce::String& text);
 
-    // Declared before the sliders so it outlives them.
+    // Declared before the sliders so it outlives them (set per slider in configureKnob).
     JapanLookAndFeel knobLaf;
 
     NamForgeTestPluginAudioProcessor& proc;
@@ -55,10 +58,11 @@ private:
 
     juce::Label statusLabel;
 
-    LedMeter inputMeter  { [this] { return proc.readInputPeak(); } };
-    LedMeter outputMeter { [this] { return proc.readOutputPeak(); } };
+    crucibleSkin::LevelMeter inputMeter  { [this] { return proc.readInputPeak(); } };
+    crucibleSkin::LevelMeter outputMeter { [this] { return proc.readOutputPeak(); } };
 
     juce::Rectangle<int> stageArea[2];
+    int bandY[2] = { 0, 0 };   // top edges of the two wooden bands (set in resized)
     juce::Rectangle<int> eqArea;
 
     using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;

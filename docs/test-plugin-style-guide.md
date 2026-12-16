@@ -3,7 +3,8 @@
 **Applies to:** every Nam Forge test/demo plugin (`vst/` targets).
 **Derived from:** the Kraken → Peavey demo, which is the reference implementation.
 **Reference source:** [../vst/Source](../vst/Source) — see
-[LedMeter.h](../vst/Source/LedMeter.h) and the
+[CrucibleSkin.h](../vst/Source/CrucibleSkin.h) (the look and the level meter),
+the [meter library](../vst/Source/Meters) and the
 [Japan knob library](../vst/Source/Knobs).
 
 ![Reference editor](ui-preview.png)
@@ -21,9 +22,9 @@ test plugin so muscle memory carries between them.
 | # | Feature | Notes |
 |---|---|---|
 | 1 | **Input gain** knob | −24..+24 dB, default 0, smoothed ~25 ms |
-| 2 | **Input meter** | Horizontal LED, tapped **post input gain**, pre-model |
+| 2 | **Input meter** | Horizontal segmented LED, tapped **post input gain**, pre-model |
 | 3 | **Output gain** knob | −24..+24 dB, default 0, smoothed ~25 ms |
-| 4 | **Output meter** | Horizontal LED, tapped **post output gain**, final output |
+| 4 | **Output meter** | Horizontal segmented LED, tapped **post output gain**, final output |
 | 5 | **Mono / Stereo** switch | Default **Mono**; halves CPU; no auto-detection |
 | 6 | **Bypass** switch | Fully dry passthrough; meters read silence |
 | 7 | **Quality** switch per model that has a quality pair | Binary, default Standard |
@@ -61,7 +62,11 @@ check for the measured impulse.
 
 ## 2. Standard layout
 
-Fixed vertical stack. Reference size **560 × 616**, min ~420 × 300.
+Fixed vertical stack inside the wood frame (§5, Frame). The control rows are
+**560** wide between the side rails; the window is **640 × 798**: title bar 44,
+input row, a wooden band, the stage panels, a status strip, a second wooden band,
+the output row, footer bar 44. Control sizes are the same as before. The diagram
+below shows the rows; the frame and the two bands are not drawn.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -86,7 +91,7 @@ Rules:
 
 - **Top row** is always Input + meter + Mono. **Bottom row** is always
   Output + meter + Bypass. They are mirror images.
-- **One bordered panel per model stage**, in signal order, titled with the model
+- **One engraved panel per model stage**, in signal order, titled with the model
   name in uppercase.
 - **Quality switches are right-aligned in their stage row**, and their x
   positions **line up vertically across all stage rows**.
@@ -148,17 +153,54 @@ keeps the musical knobs on the left and the plumbing on the right.
 
 ## 5. Visual style
 
-### Colours
+### Look (the CompLens wizard skin)
+
+Every test plugin wears the look of the CompLens capture wizard
+(`compressionanalysis/wizard/Source/Skin.*`), implemented once in
+[`Source/CrucibleSkin.h`](../vst/Source/CrucibleSkin.h) (header-only; the
+template carries a byte-identical copy, like `CrucibleFont.h`). The editor calls
+`crucibleSkin::install()` in its constructor (instead of
+`crucibleFont::install()`), paints `crucibleSkin::drawBrushedMetal` as its
+background and `crucibleSkin::drawFrame` in `paintOverChildren`.
 
 | Element | Value |
 |---|---|
-| Editor background | `0xff1e1e1e` |
-| Stage panel fill | `0xff262626` |
-| Stage panel border | `0xff3c3c3c`, 1 px, 4 px radius |
-| Panel title | `0xff8f8f8f`, 10 px bold, uppercase |
-| Knob label | `0xffb4b4b4`, 10 px, uppercase |
-| Status / warning text | `0xffe8c84a` |
-| Meter bar background | `0xff101010` |
+| Background | brushed aluminium (`drawBrushedMetal`): dark horizontal gradient `0xff1d1b1a`..`0xff322d2b` with streak texture |
+| Accent | amber `0xffffb347` |
+| Stage panel | no fill: the brushed metal shows through, with a groove round it (1 px black at 55%, then 1 px white at 10% just inside), square corners |
+| Panel title | amber, 10 px bold, uppercase |
+| Knob label | `0xffd8d2cc`, 10 px, uppercase |
+| Body text | `0xffe0dcd6` |
+| Status / warning text | amber `0xffffb347`, in an 18 px strip under the last panel (draws nothing when empty) |
+| Meter track | `0xff0b0b0b`: the meters stay recessed dark screens, the LEDs need the dark ground |
+
+#### Frame
+
+The wood frame is two embedded images, `Resources/skin/frame_rgb.jpg` (colour)
+and `frame_alpha.png` (alpha), added to the font binary-data target in CMake
+(`NamForgeFonts`; JUCE symbol names `frame_rgb_jpg`, `frame_alpha_png`). The
+`drawFrame` stretches slices of them to any window size. Measures: 40 px rails
+at the left and right (continuous, from the title bar to the footer), a 44 px
+engraved title bar on top (the plugin name in capitals), a 44 px engraved footer
+(`COSMIC CRUCIBLE ENGINEERING`), and **two 44 px wooden bands**, one below the
+input row and one above the output row (the wizard's divider bar, source rows
+96..140, drawn between the rails; title bar from rows 0..44, footer from 878..922; `bandYs` passed to `drawFrame`). Nothing else
+is framed: the interior is transparent brushed metal. The frame is painted
+**over** the children, so no control may reach outside the rails or onto a band.
+
+#### Buttons
+
+Every button is the wizard's film-strip bevel (`drawBevel`): raised when off,
+pressed (dark band on top, light lip below) when on or held, label in Crucible
+Display capitals, **amber when on**. Quality (`STD` / `ECO`) are `TextButton`s;
+Mono, Bypass and `2X` / `4X` stay `ToggleButton`s and are drawn as the same bevel
+switch by the skin (`drawToggleButton`), not as tick boxes. The skin is the
+default look and feel (`CrucibleSkinLook`, derived from
+`crucibleFont::CrucibleLookAndFeel`, so fonts are unchanged); its combo box,
+tick box, text editor, scrollbar and popup drawing are the wizard's too, for any
+control a plugin adds. The **knob look and feel is set on each slider**
+(`Slider::setLookAndFeel`), never on the editor, so buttons and labels inherit
+the skin; clear it in the destructor.
 
 ### Font
 
@@ -172,7 +214,9 @@ constructor; safe to call repeatedly). The header installs a small
 `LookAndFeel_V4` subclass as the default look and feel whose
 `getTypefaceForFont` returns the Bold face for bold fonts (`.boldened()`,
 `withStyle ("Bold")`) and Regular otherwise, so plain `juce::FontOptions (size)`
-calls pick it up; do not name another typeface. Panel titles are bold. JUCE
+calls pick it up; do not name another typeface. The skinned look
+(`CrucibleSkinLook`) derives from that look and feel, so this still holds. Panel
+titles are bold. JUCE
 resolves every font through the default look and feel, so text drawn inside the
 knob and meter `LookAndFeel`s also uses Crucible Display (their bold numerals
 and "dB" get the Bold face). Italic gets the upright face.
@@ -258,41 +302,53 @@ Every knob with a separate pointer, dot, stripe or index must read the knob's
 |---|---|
 | Editor padding | 10 px |
 | Global row height | 100 px |
-| Stage row height | 126 px |
+| Stage row height | 116 px (panel) |
 | Vertical gap | 8 px |
 | Knob column | 84 px wide; knob is a centred square of `min(w, h)` |
 | Knob label band | 13 px |
 | Quality button | 62 × 26 px |
-| Mode / bypass button | 68 × 26 px |
+| Mode / bypass button | 78 × 26 px |
+| Frame (side / title / footer / band) | 40 / 44 / 44 / 44 px; window 640 × 798 |
 | Stage panel inner padding | 8 px, 16 px title band |
 
 ---
 
 ## 6. Level meters
 
-One shared `LedMeter` class for both meters, so appearance and kinetics are
-identical by construction.
+One shared `crucibleSkin::LevelMeter` class (in `CrucibleSkin.h`) for both
+meters, so appearance and kinetics are identical by construction. It wraps the
+**segmented LED bar meter of the shared meter library**
+([`Source/Meters`](../vst/Source/Meters), `namforge::MeterStyle::Segmented`,
+the same renderer HISE uses); the old `LedMeter.h` is no longer used by the
+editors.
 
 **Appearance**
 
-- 24 discrete segments, horizontal, 1 px gaps, 1.5 px radius.
-- Unlit: near-black, 18% alpha of the segment colour.
-- Green ≤ −12 dBFS, amber −12..−3 dBFS, red > −3 dBFS.
+- 24 rectangular LED segments (`MeterOptions::segments`), horizontal, 3D lenses
+  (`led3D`), spacing 0.22, on a recessed `0xff0b0b0b` track.
+- Colour ramp from the library: green to amber to red along the scale (not the
+  old three fixed bands).
 - Scale spans −60 dBFS (left) to 0 dBFS (right).
+- Peak hold shows as a brighter segment.
 
 **Dual scale**
 
-- **dBu on top, dBFS underneath.**
+- **dBu on top, dBFS underneath.** The library draws scale ticks without
+  numbers, so the component turns the library scale off and draws both scales
+  itself, aligned with the segment row.
 - `0 dBFS = +12 dBu` → dBu = dBFS + 12; 0 dBu sits at −12 dBFS.
-- Highlight the 0 dBu tick.
+- Highlight the 0 dBu tick (amber).
 - Ticks at 0, −6, −12, −24, −36, −48 dBFS (+12, +6, 0, −12, −24, −36 dBu).
-- `dBu` / `dBFS` unit hints at the left; 9 px text.
+- `dBu` / `dBFS` unit hints at the left; 9 px text in Crucible Display.
 
-**Kinetics** (identical for both meters)
+**Kinetics** (identical for both meters; the library's `MeterState`)
 
-- Peak detection, instant attack, ~300 ms release (20 dB per 300 ms).
-- Peak hold 1.5 s, then falls at 12 dB/s.
-- 60 Hz repaint, driven from the audio thread through atomics.
+- Peak detection, instant attack, release 20 dB per 300 ms
+  (`releaseDbPerSecond = 66.7`).
+- Peak hold 1 s (library constant), then falls at the release rate. This
+  replaces the old 1.5 s hold / 12 dB/s fall.
+- 60 Hz repaint, driven from the audio thread through atomics
+  (`proc.readInputPeak()` / `readOutputPeak()`).
 - `setActive(false)` while bypassed → reads silence.
 
 **Taps**
@@ -317,6 +373,9 @@ Both checks run without a DAW and should gate any build handed over.
    filename each run**: re-rendering to the same path has served stale content
    on this machine.
 
+`NamForgeUiShot` takes `--level=<dBFS>` (default −12) to set the level of the
+test tone, so the meters can be checked lit as well as dark.
+
 Reference targets: `NamForgeSelfTest`, `NamForgeUiShot` in
 [../vst/CMakeLists.txt](../vst/CMakeLists.txt).
 
@@ -331,7 +390,7 @@ pwsh -File tools\New-TestPlugin.ps1 -Name "NamForge Foo Demo"
 ```
 
 That generates `vst\<Target>` from [../vst/template](../vst/template) with the
-frame, parameters, meters, self-test and UI renderer already wired, and the
+skin (frame, brushed metal, bevel buttons), parameters, meters, self-test and UI renderer already wired, and the
 placeholder stages marked for replacement. Use `-Target`, `-PluginCode` or
 `-BundleId` to override the derived metadata. The knob library is copied in from
 `vst/Source/Knobs` at generation time (the template keeps no copy), so a new
@@ -342,10 +401,12 @@ and `NamA2DualCore.h`) is copied into `Source/Models` the same way; models use
 The checklist below is what the scaffold guarantees — use it to review a plugin
 that was not generated, or after heavy edits.
 
-- [ ] Copy `LedMeter.h`, `Knobs/` (Japan family and Lancashire), `FiveBandEq.h`
-      and `SafetyFilters.h` into the new `Source/`.
+- [ ] Copy `CrucibleSkin.h`, `CrucibleFont.h`, `Meters/`, `Knobs/` (Japan family
+      and Lancashire), `FiveBandEq.h` and `SafetyFilters.h` into the new `Source/`,
+      and `Resources/fonts` plus `Resources/skin` (embedded in CMake).
 - [ ] Copy the editor shell: top row, stage panels, EQ row, bottom row,
-      560 × 616.
+      560-wide rows between the rails, a wooden band below the input row and above the output row (window 640 × 798); knob look and
+      feel on the sliders, skin as the default look and feel.
 - [ ] Input gain + meter on top; output gain + meter on the bottom.
 - [ ] Mono switch top-right, Bypass bottom-right.
 - [ ] One panel per stage, in signal order, titled uppercase.
@@ -353,7 +414,8 @@ that was not generated, or after heavy edits.
 - [ ] Every inter-stage gain at the **end of the EQ row**, right-aligned under
       the quality column; quality switches aligned across rows.
 - [ ] Continuous → knob, binary → switch; no numeric readouts.
-- [ ] Meters use the shared `LedMeter`; dBu top / dBFS bottom, 0 dBFS = 12 dBu.
+- [ ] Meters use the shared `crucibleSkin::LevelMeter` (library Segmented style);
+      dBu top / dBFS bottom, 0 dBFS = 12 dBu.
 - [ ] 48 kHz enforced, honest latency (0 by default, constant PDC if
       oversampling), no allocation, block splitting.
 - [ ] Safety filters in place: DC block before and after the models, 19 kHz

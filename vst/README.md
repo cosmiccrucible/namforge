@@ -97,6 +97,16 @@ that row, right-aligned under the quality column. Both quality switches align on
 the right edge. The two LED meters carry a dual scale: dBu above, dBFS below,
 with `0 dBFS = +12 dBu`.
 
+The editor wears the CompLens wizard's look ([Source/CrucibleSkin.h](Source/CrucibleSkin.h), header-only):
+brushed-aluminium background, wood frame with engraved title and footer, bevel buttons,
+engraved stage panels on the metal, Crucible Display type. The control rows (same sizes as
+before) sit between the wood rails, with a wooden band below the input row and above the output
+row, so the window is 640 x 798. The frame images are in `Resources/skin` and are
+embedded by the `NamForgeFonts` binary-data target. The meters are the library's
+`MeterStyle::Segmented` ([Source/Meters](Source/Meters)) wrapped in `crucibleSkin::LevelMeter`;
+`LedMeter.h` is no longer used by the editors. `NamForgeUiShot` takes `--level=<dBFS>` to set the
+test-tone level the meters show.
+
 Render the editor to a PNG without a DAW (write to a *new* filename each run —
 overwriting the same path has served stale content here):
 
