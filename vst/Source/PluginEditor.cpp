@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "CrucibleFont.h"
 #include "PluginProcessor.h"
 
 NamForgeKrakenDemoAudioProcessorEditor::NamForgeKrakenDemoAudioProcessorEditor (
@@ -8,6 +9,7 @@ NamForgeKrakenDemoAudioProcessorEditor::NamForgeKrakenDemoAudioProcessorEditor (
     // Japan, non-skirted and axial for a flat rack/plugin panel. The skirted
     // model is JapanSkirtedLookAndFeel; call
     // knobLaf.setPlasticFinish (KnobFinish::modernBlue) to recolour the plastic.
+    crucibleFont::install();  // Crucible Display as the default sans typeface
     setLookAndFeel (&knobLaf);
 
     configureKnob (inputSlider,      inputLabel,      "INPUT");
@@ -75,8 +77,8 @@ void NamForgeKrakenDemoAudioProcessorEditor::configureKnob (juce::Slider& slider
 {
     slider.setSliderStyle (juce::Slider::RotaryVerticalDrag);
     // 7:30 to 4:30, matching the physical knob's dot travel.
-    slider.setRotaryParameters (juce::MathConstants<float>::pi * 0.75f,
-                                juce::MathConstants<float>::pi * 2.25f,
+    slider.setRotaryParameters (juce::MathConstants<float>::pi * 1.2f,
+                                juce::MathConstants<float>::pi * 2.8f,
                                 true);
     // No value readout: keeps the horizontal budget for the meters.
     slider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
@@ -116,7 +118,7 @@ void NamForgeKrakenDemoAudioProcessorEditor::timerCallback()
 
     juce::String status;
     if (proc.isSampleRateUnsupported())
-        status = "48 kHz required - processing disabled";
+        status = "48, 96 or 192 kHz required - processing disabled";
     else if (proc.isEngineUnavailable())
         status = "Engine unavailable at this rate - processing disabled";
 
@@ -161,9 +163,9 @@ void NamForgeKrakenDemoAudioProcessorEditor::resized()
 
         layoutKnob (inputLabel, inputSlider, top.removeFromLeft (84));
 
-        auto modeCol = top.removeFromRight (68);
-        monoButton.setBounds (modeCol.removeFromTop (50).withSizeKeepingCentre (68, 26));
-        oversamplingButton.setBounds (modeCol.withSizeKeepingCentre (68, 26));
+        auto modeCol = top.removeFromRight (78);
+        monoButton.setBounds (modeCol.removeFromTop (50).withSizeKeepingCentre (78, 26));
+        oversamplingButton.setBounds (modeCol.withSizeKeepingCentre (78, 26));
 
         inputMeter.setBounds (top.reduced (10, 10));
     }
@@ -225,8 +227,8 @@ void NamForgeKrakenDemoAudioProcessorEditor::resized()
 
         layoutKnob (outputLabel, outputSlider, bottom.removeFromLeft (84));
 
-        auto modeCol = bottom.removeFromRight (68);
-        bypassButton.setBounds (modeCol.withSizeKeepingCentre (68, 26));
+        auto modeCol = bottom.removeFromRight (78);
+        bypassButton.setBounds (modeCol.withSizeKeepingCentre (78, 26));
 
         outputMeter.setBounds (bottom.reduced (10, 10));
     }

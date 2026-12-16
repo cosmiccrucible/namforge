@@ -95,7 +95,8 @@ private:
     void setSmootherRate (double rate);
     void applyDirectPathDelay (juce::AudioBuffer<float>& buffer);
 
-    // [rateIndex][channel]: 0 = 48 kHz direct, 1 = 96 kHz when 2x is engaged.
+    // [rateIndex][channel]: 0 = host rate direct, 1 = host rate * 2 when 2x is
+    // engaged. Model dilation scales are derived from the host multiple.
     namforge::NamEngine kraken[2][2];
     namforge::NamEngine peavey[2][2];
 
@@ -123,6 +124,7 @@ private:
     int maxBlockSize = 512;
     int lastKrakenQuality = -1;
     int lastPeaveyQuality = -1;
+    double currentSampleRate = 48000.0;
 
     std::atomic<float> inPeak { 0.0f }, outPeak { 0.0f };
     std::atomic<bool> sampleRateUnsupported { false };

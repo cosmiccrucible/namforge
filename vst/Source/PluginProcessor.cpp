@@ -16,6 +16,15 @@ const char* const kEqIds[FiveBandEq::kNumBands] = {
     "eqBass", "eqLowMid", "eqMid", "eqHighMid", "eqTreble" };
 
 constexpr double kBaseRate = 48000.0;
+#if defined(NAM_OFFLINE_4X) && NAM_OFFLINE_4X
+constexpr int kOsStages = 2;      // 4x
+constexpr int kRateMultiplier = 4;
+constexpr const char* kOsParameterName = "Oversampling 4x (offline)";
+#else
+constexpr int kOsStages = 1;      // 2x
+constexpr int kRateMultiplier = 2;
+constexpr const char* kOsParameterName = "Oversampling 2x";
+#endif
 }
 
 NamForgeKrakenDemoAudioProcessor::NamForgeKrakenDemoAudioProcessor()
@@ -40,7 +49,7 @@ NamForgeKrakenDemoAudioProcessor::createParameterLayout()
         juce::ParameterID { "mono", 1 }, "Mono", true));
 
     params.push_back (std::make_unique<juce::AudioParameterBool> (
-        juce::ParameterID { "oversampling2x", 1 }, "Oversampling 2x", false));
+        juce::ParameterID { "oversampling2x", 1 }, kOsParameterName, false));
 
     // Kraken stage
     params.push_back (std::make_unique<juce::AudioParameterFloat> (
@@ -123,26 +132,35 @@ void NamForgeKrakenDemoAudioProcessor::setSmootherRate (double rate)
 void NamForgeKrakenDemoAudioProcessor::prepareToPlay (double sampleRate,
                                                       int maximumExpectedSamplesPerBlock)
 {
-    sampleRateUnsupported.store (std::abs (sampleRate - kBaseRate) > 1.0);
+    currentSampleRate = sampleRate;
+
+    const double rateRatio = sampleRate / kBaseRate;
+    const int hostScale = (int) std::lround (rateRatio);
+
+    // 48, 96 and 192 kHz are exact integer multiples of the model's native
+    // rate. 44.1/88.2 kHz are not; reject rather than silently time-shifting.
+    sampleRateUnsupported.store (hostScale < 1 || hostScale > 4
+                                 || std::abs (rateRatio - (double) hostScale) > 0.01);
 
     maxBlockSize = juce::jmax (1, maximumExpectedSamplesPerBlock);
 
-    // Two rate domains: 48 kHz direct, 96 kHz when 2x is engaged. The model
-    // dilation scale always comes from the processing rate, never a literal.
+    // Two rate domains: host rate direct, host rate * kRateMultiplier when
+    // oversampling is engaged. The model dilation scale always comes from the
+    // processing rate.
     bool failed = false;
 
     for (int r = 0; r < 2; ++r)
     {
-        const double rate  = kBaseRate * (r == 0 ? 1.0 : 2.0);
-        const int    scale = (int) std::lround (rate / kBaseRate);
-        const int    block = maxBlockSize * (r + 1);
+        const double rate  = sampleRate * (r == 0 ? 1.0 : (double) kRateMultiplier);
+        const int    scale = hostScale * (r == 0 ? 1 : kRateMultiplier);
+        const int    block = maxBlockSize * (r == 0 ? 1 : kRateMultiplier);
 
         for (int ch = 0; ch < 2; ++ch)
         {
             failed |= ! kraken[r][ch].load (namforge::models::KrakenParametric::kDesc,
-                                            &namforge::models::KrakenParametricEco::kDesc);
+                                                  &namforge::models::KrakenParametricEco::kDesc);
             failed |= ! peavey[r][ch].load (namforge::models::Peavey6505Parametric::kDesc,
-                                            &namforge::models::Peavey6505ParametricEco::kDesc);
+                                                  &namforge::models::Peavey6505ParametricEco::kDesc);
 
 #ifdef NAMFORGE_ENGINE_TEST_HOOKS
             kraken[r][ch].testForceTier (testTier);
@@ -161,8 +179,7 @@ void NamForgeKrakenDemoAudioProcessor::prepareToPlay (double sampleRate,
         dcBlockerOut[r].prepare ((float) rate);
     }
 
-    // A model that failed to load or prepare would output silence; the editor reports it
-    // (separate from an unsupported rate).
+    // A model that failed to load or prepare would output silence; the editor reports it (separate from an unsupported rate).
     engineFailed.store (failed);
     publishEngineState (0);
     krakenHeard.store (-1); // unknown until the first block applies the quality parameters
@@ -170,7 +187,7 @@ void NamForgeKrakenDemoAudioProcessor::prepareToPlay (double sampleRate,
 
     // One oversampler around the whole chain, so PDC is one resampler's latency.
     oversampler = std::make_unique<juce::dsp::Oversampling<float>> (
-        2, 1, juce::dsp::Oversampling<float>::filterHalfBandFIREquiripple, true, true);
+        2, kOsStages, juce::dsp::Oversampling<float>::filterHalfBandFIREquiripple, true, true);
     oversampler->initProcessing ((size_t) maxBlockSize);
 
     oversamplerLatency = (int) std::lround (oversampler->getLatencyInSamples());
@@ -178,11 +195,11 @@ void NamForgeKrakenDemoAudioProcessor::prepareToPlay (double sampleRate,
     directDelayPos = 0;
 
     osBuffer.setSize (2, maxBlockSize);
-    monoScratch.setSize (1, maxBlockSize * 2);
-    chainScratch.setSize (2, maxBlockSize * 2);
+    monoScratch.setSize (1, maxBlockSize * kRateMultiplier);
+    chainScratch.setSize (2, maxBlockSize * kRateMultiplier);
 
     lastUse2x = apvts.getRawParameterValue ("oversampling2x")->load() > 0.5f;
-    setSmootherRate (lastUse2x ? kBaseRate * 2.0 : kBaseRate);
+    setSmootherRate (lastUse2x ? sampleRate * kRateMultiplier : sampleRate);
 
     auto prime = [this] (juce::SmoothedValue<float>& s, const char* id)
     {
@@ -268,7 +285,7 @@ void NamForgeKrakenDemoAudioProcessor::processBlock (juce::AudioBuffer<float>& b
     if (use2x != lastUse2x)
     {
         // Smoothers must advance at the processing rate so ramp times stay 25 ms.
-        setSmootherRate (use2x ? kBaseRate * 2.0 : kBaseRate);
+        setSmootherRate (use2x ? currentSampleRate * kRateMultiplier : currentSampleRate);
         lastUse2x = use2x;
     }
 
@@ -350,7 +367,7 @@ void NamForgeKrakenDemoAudioProcessor::processBuffer (juce::AudioBuffer<float>& 
                                                        float& peakIn, float& peakOut)
 {
     const int numSamples = buffer.getNumSamples();
-    const int limit      = maxBlockSize * (rateIndex + 1);
+    const int limit      = maxBlockSize * (rateIndex == 0 ? 1 : kRateMultiplier);
 
     // Split oversized host blocks: the chain scratch buffers, the per-chunk smoothers and the EQ
     // coefficient update are all sized for maxBlockSize (NamEngine itself accepts any block size).

@@ -17,6 +17,15 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(JUCE)
 
+# Crucible Display (Regular + Bold), the default UI typeface for every target (Source/CrucibleFont.h).
+juce_add_binary_data(NamForgeFonts
+    HEADER_NAME BinaryData.h
+    NAMESPACE   NamForgeFontData
+    SOURCES     Resources/fonts/CrucibleDisplay.ttf
+                Resources/fonts/CrucibleDisplay-Bold.ttf
+)
+set_target_properties(NamForgeFonts PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 juce_add_plugin(NamForgeKrakenDemo
     COMPANY_NAME             "Cosmic Crucible Development"
     PLUGIN_MANUFACTURER_CODE CCDV
@@ -57,6 +66,7 @@ target_compile_options(NamForgeKrakenDemo PRIVATE
 
 target_link_libraries(NamForgeKrakenDemo
     PRIVATE
+        NamForgeFonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -93,6 +103,7 @@ target_compile_options(NamForgeSelfTest PRIVATE
 
 target_link_libraries(NamForgeSelfTest
     PRIVATE
+        NamForgeFonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -114,7 +125,6 @@ target_include_directories(NamForgeUiShot PRIVATE
     Source
 )
 
-# The forced-CPU-tier engine-state checks need the engine's test hooks; every TU of this target has them.
 target_compile_definitions(NamForgeUiShot PRIVATE
     NAMFORGE_ENGINE_TEST_HOOKS=1
     JUCE_WEB_BROWSER=0
@@ -128,6 +138,7 @@ target_compile_options(NamForgeUiShot PRIVATE
 
 target_link_libraries(NamForgeUiShot
     PRIVATE
+        NamForgeFonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -156,6 +167,32 @@ target_compile_definitions(NamForgeKnobShot PRIVATE
 
 target_link_libraries(NamForgeKnobShot
     PRIVATE
+        NamForgeFonts
+        juce::juce_gui_basics
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags
+)
+
+# Live knob preview: a window with draggable knobs drawn through the HISE copy of
+# the knob library (the same factory and rotating wrapper as the designer).
+juce_add_gui_app(NamForgeKnobPreview PRODUCT_NAME "NamForgeKnobPreview")
+
+target_sources(NamForgeKnobPreview PRIVATE
+    Source/KnobPreview.cpp
+)
+
+target_include_directories(NamForgeKnobPreview PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../hise-engine/hi_tools"
+)
+
+target_compile_definitions(NamForgeKnobPreview PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+)
+
+target_link_libraries(NamForgeKnobPreview
+    PRIVATE
         juce::juce_gui_basics
     PUBLIC
         juce::juce_recommended_config_flags
@@ -182,8 +219,162 @@ target_compile_definitions(NamForgeMeterShot PRIVATE
 
 target_link_libraries(NamForgeMeterShot
     PRIVATE
+        NamForgeFonts
         juce::juce_gui_basics
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags
 )
+
+# Offline alias-rejection measurement. Separate from the pass/fail self-test:
+# it reports the non-harmonic floor for 2x Off/On, not a hard threshold.
+juce_add_console_app(NamForgeAliasTest PRODUCT_NAME "NamForgeAliasTest")
+
+target_sources(NamForgeAliasTest PRIVATE
+    Source/AliasTest.cpp
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+)
+
+target_include_directories(NamForgeAliasTest PRIVATE
+    Source/Models
+    Source
+)
+
+target_compile_definitions(NamForgeAliasTest PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+)
+
+target_compile_options(NamForgeAliasTest PRIVATE
+    $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
+)
+
+target_link_libraries(NamForgeAliasTest
+    PRIVATE
+        NamForgeFonts
+        juce::juce_audio_utils
+        juce::juce_dsp
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags
+)
+
+# Offline-only 4x build. Same DSP source, compile-time 4x stages; it is a
+# separate plugin so the realtime 2x build and its PDC are untouched.
+juce_add_plugin(NamForgeKrakenDemo4x
+    COMPANY_NAME             "Cosmic Crucible Development"
+    PLUGIN_MANUFACTURER_CODE CCDV
+    PLUGIN_CODE              NK4X
+    BUNDLE_ID                "com.cosmiccrucible.namforge.kraken4x"
+    PRODUCT_NAME             "NamForge Kraken 4x Offline"
+    FORMATS                  VST3
+    VST3_CATEGORIES          Fx
+    IS_SYNTH                 FALSE
+    NEEDS_MIDI_INPUT         FALSE
+    NEEDS_MIDI_OUTPUT        FALSE
+    IS_MIDI_EFFECT           FALSE
+    COPY_PLUGIN_AFTER_BUILD  FALSE
+)
+
+target_sources(NamForgeKrakenDemo4x PRIVATE
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+)
+
+target_include_directories(NamForgeKrakenDemo4x PRIVATE
+    Source/Models
+)
+
+target_compile_definitions(NamForgeKrakenDemo4x PRIVATE
+    NAM_OFFLINE_4X=1
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+)
+
+target_compile_options(NamForgeKrakenDemo4x PRIVATE
+    $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
+)
+
+target_link_libraries(NamForgeKrakenDemo4x
+    PRIVATE
+        NamForgeFonts
+        juce::juce_audio_utils
+        juce::juce_dsp
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags
+)
+
+# Smoke test for the offline 4x compile-time build.
+juce_add_console_app(NamForge4xTest PRODUCT_NAME "NamForge4xTest")
+
+target_sources(NamForge4xTest PRIVATE
+    Source/FourXTest.cpp
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+)
+
+target_include_directories(NamForge4xTest PRIVATE
+    Source/Models
+    Source
+)
+
+target_compile_definitions(NamForge4xTest PRIVATE
+    NAM_OFFLINE_4X=1
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+)
+
+target_compile_options(NamForge4xTest PRIVATE
+    $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
+)
+
+target_link_libraries(NamForge4xTest
+    PRIVATE
+        NamForgeFonts
+        juce::juce_audio_utils
+        juce::juce_dsp
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags
+)
+
+# Alias measurement compiled against the offline 4x variant.
+juce_add_console_app(NamForgeAlias4xTest PRODUCT_NAME "NamForgeAlias4xTest")
+
+target_sources(NamForgeAlias4xTest PRIVATE
+    Source/AliasTest.cpp
+    Source/PluginProcessor.cpp
+    Source/PluginEditor.cpp
+)
+
+target_include_directories(NamForgeAlias4xTest PRIVATE
+    Source/Models
+    Source
+)
+
+target_compile_definitions(NamForgeAlias4xTest PRIVATE
+    NAM_OFFLINE_4X=1
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+)
+
+target_compile_options(NamForgeAlias4xTest PRIVATE
+    $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
+)
+
+target_link_libraries(NamForgeAlias4xTest
+    PRIVATE
+        NamForgeFonts
+        juce::juce_audio_utils
+        juce::juce_dsp
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags
+)
+
+
+

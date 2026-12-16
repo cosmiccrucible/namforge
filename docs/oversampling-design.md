@@ -24,8 +24,8 @@ model scale.
 - Model scale is derived from the processing rate
   (`lround(processingRate / 48000)`), never hardcoded.
 - Parameter: `Oversampling 2x`, Off by default, UI toggle.
-- Self-test **32/32**, including 2x audio, PDC, one-resampler and
-  measured-impulse checks. Offline wall-time ratio 2x/off ≈ **2.0x**
+- Self-test **34/34**, including 2x audio, PDC, one-resampler,
+  measured-impulse and host-rate checks. Offline wall-time ratio 2x/off ≈ **2.0x**
   (includes sine generation, not a DAW measurement).
 
 ### Superseded: per-model 2x prototype
@@ -78,11 +78,10 @@ online/offline settings require the fork patch described in
 
 ## Host sample rate
 
-The VST currently accepts 48 kHz only. HISE nodes accept a rate that gives an
-integer ratio to 48 kHz (`lround(sr/48000)`); 44.1 and 88.2 kHz are not valid for
-integer dilation scaling. A host-rate resampler (windowed sinc/Lanczos) is the
-practical path and is separate from nonlinear oversampling. At a 96 kHz host
-with 2x, the model runs at 192 kHz (scale 4), not 96 kHz.
+The VST accepts 48, 96 and 192 kHz hosts (integer multiples of 48 kHz). At a
+96 kHz host with 2x, the model runs at 192 kHz (scale 4), not 96 kHz. 44.1 and
+88.2 kHz need a host-rate resampler (windowed sinc/Lanczos) and are rejected
+until that exists. HISE nodes use the same integer-ratio rule (`lround(sr/48000)`).
 
 ## CPU expectation
 

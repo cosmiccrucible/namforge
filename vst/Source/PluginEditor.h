@@ -29,7 +29,11 @@ private:
     juce::Slider inputSlider;
     juce::Label  inputLabel;
     juce::ToggleButton monoButton { "MONO" };
+#if defined(NAM_OFFLINE_4X) && NAM_OFFLINE_4X
+    juce::ToggleButton oversamplingButton { "4X" };
+#else
     juce::ToggleButton oversamplingButton { "2X" };
+#endif
 
     // Kraken stage
     juce::Slider krakenGainSlider;

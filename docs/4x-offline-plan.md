@@ -2,7 +2,22 @@
 
 Date: 2026-11-18
 
-Status: **design only; not implemented.**
+Status: **implemented as a separate offline VST build** (`NamForge Kraken 4x
+Offline`). Default realtime build remains 2x.
+
+Measured 2026-12-03:
+
+- 4x PDC: **61 samples** at 48 kHz
+- 4x smoke test: finite audio, 1 kHz RMS 0.124746; 4x/off offline wall ratio
+  **3.92×**
+- 4x alias sweep (same 8 tones, 7–11 kHz): **22.73 dB mean / 22.85 dB peak**
+  average reduction
+- 2x comparison: 11.33 dB mean / 11.31 dB peak (re-measured 2026-12-17; earlier figures were half-scale, see alias-measurement.md)
+
+The 4x build is selected by installing/running
+`build-vst/NamForgeKrakenDemo4x_artefacts/Release/VST3/NamForge Kraken 4x Offline.vst3`.
+There is no realtime 4x switch in the main plugin.
+
 
 ## Principle
 

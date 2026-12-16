@@ -47,8 +47,11 @@ compile, which is intentional.
 | DLL dependencies (`LoadLibrary`) | Pass |
 | VST3 exports (`GetPluginFactory`, `InitDll`, `ExitDll`) | Pass |
 | Metadata vendor | `Cosmic Crucible Development` |
-| Offline parameter self-test (39 checks incl. global 2x oversampling, full-chain parity + engine-state flags) | Pass |
+| Offline parameter self-test (41 checks incl. global 2x oversampling, host rates, full-chain parity + engine-state flags) | Pass |
+| Host rates | 48/96/192 kHz accepted; 44.1/88.2 rejected cleanly |
 | Oversampling 2x | Pass, one global resampler, PDC 49 samples; ~1.99x wall time |
+| Offline 4x build | Pass, separate plugin, **PDC 61**, 4x alias sweep 22.73/22.85 dB, 3.92× offline wall ratio |
+| Alias measurement (8-tone sweep) | 2x average reduction **11.33 dB mean / 11.31 dB peak**; 7–11 kHz (re-measured; earlier figures were half-scale); see [alias-measurement.md](../docs/alias-measurement.md) |
 | Headless editor render | Pass |
 | Parameters / audio in REAPER | **Not yet run** |
 | Acceptance tests §12 | **Not yet run** |
@@ -154,9 +157,10 @@ That is the amps, not the gain stage.
 - The models run on `namforge::NamEngine`. It picks an SSE2, AVX or AVX2+FMA kernel at run time (CPUID),
   so the plugin is built without `/arch` and runs on any x64 CPU (about 1.2% of one core for the Kraken
   Full model at 48 kHz on an AVX2 machine). Standard (Full) is locked to Eco where the CPU cannot carry
-  it: on SSE2-only above a 48 kHz model rate (2x oversampling), and on a scalar CPU. The quality button
-  then shows `ECO (CPU)`.
-- 48 kHz only. Other rates are passed through as silence and flagged in the editor.
+  it: on SSE2-only above a 48 kHz model rate (2x oversampling or a 96/192 kHz host), and on a scalar
+  CPU. The quality button then shows `ECO (CPU)`.
+- 48/96/192 kHz hosts are accepted; 44.1/88.2 kHz are rejected as silence and
+  flagged in the editor until host-rate conversion exists.
 - Host blocks larger than the prepared size are split into chunks (the scratch buffers and
   smoothers are sized for it); `NamEngine` itself accepts any block size and never allocates, locks or
   waits in `process`.

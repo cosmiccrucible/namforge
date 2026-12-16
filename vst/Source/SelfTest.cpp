@@ -6,7 +6,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
-#include <optional>
+#include <utility>
 
 namespace
 {
@@ -413,6 +413,61 @@ int main()
 
         check ("DC never reaches the output", outPeak < 0.005f,
                "peak=" + juce::String (outPeak, 6));
+    }
+
+    // ---- Host sample-rate policy: 96 kHz is an exact 2x model rate; 44.1 kHz
+    // is not an integer multiple of 48 kHz and must be rejected, not silently
+    // time-shifted.
+    {
+        auto probe = [] (double sr)
+        {
+            NamForgeKrakenDemoAudioProcessor p;
+            p.setPlayConfigDetails (2, 2, sr, kBlockSize);
+            setParam (p, "oversampling2x", 1.0f);
+            p.prepareToPlay (sr, kBlockSize);
+
+            juce::AudioBuffer<float> buf (2, kBlockSize);
+            juce::MidiBuffer midi;
+            const double w = 2.0 * juce::MathConstants<double>::pi * 1000.0 / sr;
+            double phase = 0.0, sum = 0.0;
+            long long count = 0;
+
+            for (int b = 0; b < 80; ++b)
+            {
+                for (int i = 0; i < kBlockSize; ++i)
+                {
+                    const float s = 0.1f * (float) std::sin (phase);
+                    phase = std::fmod (phase + w, 2.0 * juce::MathConstants<double>::pi);
+                    buf.setSample (0, i, s);
+                    buf.setSample (1, i, s);
+                }
+
+                p.processBlock (buf, midi);
+
+                if (b >= 40)
+                {
+                    for (int i = 0; i < kBlockSize; ++i)
+                    {
+                        const double v = buf.getSample (0, i);
+                        sum += v * v;
+                        ++count;
+                    }
+                }
+            }
+
+            const float rms = count > 0 ? (float) std::sqrt (sum / (double) count) : 0.0f;
+            return std::pair<bool, float> { ! p.isSampleRateUnsupported(), rms };
+        };
+
+        const auto at96 = probe (96000.0);
+        check ("96 kHz host is accepted and produces audio",
+               at96.first && at96.second > 1.0e-4f,
+               "supported=" + juce::String ((int) at96.first) + " rms=" + juce::String (at96.second, 6));
+
+        const auto at441 = probe (44100.0);
+        check ("44.1 kHz host is rejected cleanly",
+               ! at441.first && at441.second < 1.0e-6f,
+               "supported=" + juce::String ((int) at441.first) + " rms=" + juce::String (at441.second, 8));
     }
 
     // ---- Engine state the editor shows: the quality actually heard, the Full lock, the engine-failure flag.

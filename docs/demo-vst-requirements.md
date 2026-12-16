@@ -44,7 +44,7 @@ No file loading, no training code, no HISE dependency.
 | Mono selection | **Explicit user switch**, not auto-detected (DAW track layouts are unreliable) |
 | UI | Custom editor, LED meters, two clearly separated model rows |
 | Manufacturer | `Cosmic Crucible Development` |
-| Sample rate | 48 kHz required; other rates refuse to process |
+| Sample rate | 48, 96 or 192 kHz (integer multiple of 48 kHz); 44.1/88.2 kHz refuse to process |
 | Latency | 49 samples reported (constant Off/2x) |
 | Mix | **Dropped** (no dry/wet across a two-stage chain) |
 | Bypass | Kept (see §4) |
@@ -282,8 +282,9 @@ output. In mono mode both meter the mono signal.
 - If the host delivers a block larger than the prepared maximum, **split it into
   sub-blocks**. Do not let `NamA2DualCore` resize its scratch buffers on the
   audio thread (see §11).
-- 48 kHz only: if `sampleRate != 48000`, do not process; silence output and
-  surface the condition in the editor.
+- 48/96/192 kHz only: require an integer multiple of 48 kHz. If the host rate is
+  not, do not process; silence output and surface the condition in the editor.
+  44.1 and 88.2 kHz need a host-rate converter and are rejected for now.
 - `setLatencySamples(49)`. The direct and 2x paths are latency-matched; the
   17-sample capture delay is baked into the models.
 
@@ -376,7 +377,10 @@ reachable. `hise-engine/JUCE` is empty — do not use it.
 ## 11. Constraints and gotchas
 
 - **No HISE build** in this branch. Do not include HISE headers.
-- **48 kHz host only**; 2x oversampling runs the chain internally at 96 kHz. 4x is offline only.
+- **48/96/192 kHz host**; 2x oversampling runs the chain at 2× the host rate.
+  4x is a separate offline plugin build (`NamForge Kraken 4x Offline`), not a
+  realtime switch. 44.1/88.2 kHz are rejected until host-rate conversion is
+  implemented.
 - **49 samples PDC**, constant Off/2x; capture trim is 17 samples (already baked in).
 - **Do not add both pack `src` dirs to the include path** (§10).
 - `NamA2DualCore::process` resizes its scratch vectors if a block exceeds the
@@ -443,8 +447,8 @@ Completed 2026-11-17:
 
 6. Replaced the per-model 2x prototype with one global 2x oversampler around the
    chain. PDC is 49 samples, constant Off/2x; the direct path is delay-matched.
-7. Self-test is 32/32, including full-chain parity, 2x audio, PDC and the
-   measured impulse.
+7. Self-test is 34/34, including full-chain parity, 2x audio, PDC, the measured
+   impulse, 96 kHz acceptance and 44.1 kHz rejection.
 
 Remaining:
 
