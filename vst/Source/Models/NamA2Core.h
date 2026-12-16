@@ -123,10 +123,13 @@ public:
     warmup_samples_ += desc.head_kernel - 1;
     warmup_samples_ = std::max(0, warmup_samples_ - 1);
 
+    // param_min / param_max hold one entry per knob (input_channels - 1), not kMaxParams: read only those.
+    const int nKnobs = std::max(0, std::min(kMaxParams, desc.input_channels - 1));
     for (int p = 0; p < kMaxParams; ++p)
     {
-      const float lo = desc.param_min ? desc.param_min[p] : 0.0f;
-      const float hi = desc.param_max ? desc.param_max[p] : 1.0f;
+      const bool known = p < nKnobs;
+      const float lo = (known && desc.param_min) ? desc.param_min[p] : 0.0f;
+      const float hi = (known && desc.param_max) ? desc.param_max[p] : 1.0f;
       params_[p] = 0.5f * (lo + hi);
     }
     loaded_ = true;
