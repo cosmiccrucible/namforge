@@ -80,6 +80,7 @@ public:
             base.addColour (0.50, plasticColour);
             g.setGradientFill (base);
             g.fillEllipse (circle (R));
+            texturePlastic (g, circle (R), side);
         }
 
         // Broad satin reflection across the base.
@@ -206,6 +207,7 @@ public:
             bevel.addColour (0.55, plasticColour);
             g.setGradientFill (bevel);
             g.fillPath (barOuter);
+            texturePlastic (g, barOuter, side);
 
             g.setColour (juce::Colours::black.withAlpha (0.68f));
             g.strokePath (barOuter, juce::PathStrokeType (juce::jmax (0.8f, R * 0.009f)));
@@ -223,6 +225,7 @@ public:
             top.addColour (0.55, plasticColour);
             g.setGradientFill (top);
             g.fillPath (barTop);
+            texturePlastic (g, barTop, side);
 
             g.setColour (juce::Colours::black.withAlpha (0.44f));
             g.strokePath (barTop, juce::PathStrokeType (juce::jmax (0.6f, R * 0.006f)));

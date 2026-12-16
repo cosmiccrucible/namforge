@@ -107,6 +107,7 @@ public:
             skirt.addColour (0.5, plasticDark (0.08f));
             g.setGradientFill (skirt);
             g.fillEllipse (circle (outerR));
+            texturePlastic (g, circle (outerR), side);
 
             juce::Path disc;
             disc.addEllipse (circle (outerR));
@@ -163,6 +164,8 @@ public:
             g.setGradientFill (face);
             g.fillPath (top);
         }
+
+        texturePlastic (g, body, side);
 
         {
             juce::Graphics::ScopedSaveState clip (g);

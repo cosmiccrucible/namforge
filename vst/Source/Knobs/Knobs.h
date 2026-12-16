@@ -28,18 +28,22 @@
         SpaceshipLookAndFeel
         VaporwaveLookAndFeel
         BeaconLookAndFeel
+        ChunkyLookAndFeel
         CoinLookAndFeel
         ModernistLookAndFeel
         LocketLookAndFeel
         DimpleLookAndFeel
         SeptoLookAndFeel, SeptoSkirtedLookAndFeel
         SeventysixLookAndFeel, SeventysixSkirtedLookAndFeel
+        EncoderLookAndFeel
+        FaderLookAndFeel (linear sliders)
 */
 
 #include "AmericanLookAndFeel.h"
 #include "BeaconLookAndFeel.h"
 #include "JapanKnobs.h"
 #include "ChickenHeadLookAndFeel.h"
+#include "ChunkyLookAndFeel.h"
 #include "CoinLookAndFeel.h"
 #include "DimpleLookAndFeel.h"
 #include "OblongLookAndFeel.h"
@@ -50,6 +54,8 @@
 #include "LocketLookAndFeel.h"
 #include "MarconiLookAndFeel.h"
 #include "DomedLookAndFeel.h"
+#include "EncoderLookAndFeel.h"
+#include "FaderLookAndFeel.h"
 #include "OxfordCrenellatedLookAndFeel.h"
 #include "OxfordLookAndFeel.h"
 #include "SeptoLookAndFeel.h"

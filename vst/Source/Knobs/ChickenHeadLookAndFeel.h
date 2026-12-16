@@ -50,7 +50,7 @@ public:
                          + sliderPos * (rotaryEndAngle - rotaryStartAngle);
 
         if (hasSkirt)
-            drawSkirt (g, centre, skirtR, R);
+            drawSkirt (g, centre, skirtR, R, side);
 
         auto makeBody = [&] (float yOffset)
         {
@@ -141,6 +141,7 @@ public:
             fill.addColour (0.55, plasticColour);
             g.setGradientFill (fill);
             g.fillPath (body);
+            texturePlastic (g, body, side);
 
             // Satin gloss on the tail and pointer.
             juce::Graphics::ScopedSaveState clip (g);
@@ -181,6 +182,7 @@ public:
             hubFill.addColour (0.55, plasticColour);
             g.setGradientFill (hubFill);
             g.fillEllipse (hub);
+            texturePlastic (g, hub, side);
 
             g.setColour (juce::Colours::black.withAlpha (0.55f));
             g.drawEllipse (hub, juce::jmax (0.6f, R * 0.007f));
@@ -215,7 +217,7 @@ private:
     /** Round, softly domed skirt in panel space: contact shadow, a broad
         radial dome lit toward the light, a gentle falloff to the edge and the
         body's shade away from the light. */
-    void drawSkirt (juce::Graphics& g, juce::Point<float> centre, float skirtR, float R) const
+    void drawSkirt (juce::Graphics& g, juce::Point<float> centre, float skirtR, float R, float side) const
     {
         const auto dir = light.unitDirection();
 
@@ -244,6 +246,7 @@ private:
             dome.addColour (0.82, plasticDark (0.30f));
             g.setGradientFill (dome);
             g.fillPath (disc);
+            texturePlastic (g, disc, side);
         }
 
         juce::Graphics::ScopedSaveState clip (g);

@@ -145,6 +145,7 @@ private:
 
                 g.setGradientFill (skirtFill);
                 g.fillEllipse (circle (R));
+                texturePlastic (g, circle (R), side);
             }
 
             {
@@ -256,6 +257,7 @@ private:
             bodyFill.addColour (0.58, plasticDark (0.58f));
             g.setGradientFill (bodyFill);
             g.fillPath (body);
+            texturePlastic (g, body, side);
         }
 
         // Darken the outer lip so the body reads as a raised cylinder, and

@@ -77,6 +77,7 @@ public:
             fill.addColour (0.50, plasticColour);
             g.setGradientFill (fill);
             g.fillPath (body);
+            texturePlastic (g, body, side);
         }
 
         {
@@ -126,6 +127,7 @@ public:
                                              false);
             g.setGradientFill (recessFill);
             g.fillPath (recessPath);
+            texturePlastic (g, recessPath, side);
 
             // The step shades the floor softly on the light side.
             for (int i = 0; i < 5; ++i)

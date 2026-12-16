@@ -81,6 +81,7 @@ public:
             body.addColour (0.46, juce::Colour (0xffb9b8b2));
             g.setGradientFill (body);
             g.fillEllipse (circle (R));
+            texturePlastic (g, circle (R), side);
         }
 
         {
@@ -172,6 +173,7 @@ public:
             insert.addColour (0.55, plasticColour);
             g.setGradientFill (insert);
             g.fillEllipse (circle (capR));
+            texturePlastic (g, circle (capR), side);
         }
 
         g.setColour (juce::Colours::black.withAlpha (0.35f));

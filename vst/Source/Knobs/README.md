@@ -21,7 +21,7 @@ as aliases, so saved projects still load.
 | Domed | `DomedLookAndFeel` | Skirtless domed brushed-metal body with a large dot indicator; metal palette only (silver, gold, brushed black). Straight-on view. |
 | Oxford | `OxfordLookAndFeel` | Thin segmented grey ring with a coloured insert and white pointer. Straight-on view. |
 | Oxford Crenellated | `OxfordCrenellatedLookAndFeel` | Oxford body with five large raised grip sections separated by narrow recessed indents. Straight-on view. |
-| American | `AmericanLookAndFeel` | Black four-lobed body, one lobe larger, with a coloured insert and a Japan-style white position dot. Straight-on view. |
+| American | `AmericanLookAndFeel` | Four-lobed metal body (metal palette, default brushed black), one lobe larger, with a coloured insert (plastic palette) and a Japan-style position dot. Straight-on view. |
 | Spaceship | `SpaceshipLookAndFeel` | Brushed metal core, black knurled ring, metal skirt with a black triangular pointer. |
 | Vaporwave | `VaporwaveLookAndFeel` | Flat plastic disc in a dark bevelled bezel (0.10 of the radius) with a straight bar pointer; plastic finish only. |
 | Beacon | `BeaconLookAndFeel` | All-black plastic knob: beaded skirt, raised domed cap and a straight rectangular pointer. The palette colours the POINTER, not the body (default Modern Orange; warm white on Black). |
@@ -31,8 +31,31 @@ as aliases, so saved projects still load.
 | Dimple | `DimpleLookAndFeel` | Plain round brushed-metal knob whose pointer is a shallow circular dimple near the edge; metal finish only (aluminium, gold, brushed black), `knobFinish` is ignored. |
 | Septo | `SeptoLookAndFeel` | Glossy seven-lobed plastic body: steep lobed flanks, a softly domed top with a gloss line along its edge, and an inlaid pointer bar from a lobe crest toward the centre; plastic palette (default Black). |
 | Septo Skirted | `SeptoSkirtedLookAndFeel` | The Septo body on a round flat skirt of the same plastic. |
+| Chunky | `ChunkyLookAndFeel` | All-plastic tiered knob: a flat skirt with a pointer triangle at its rim, a raised eight-tooth gear with a marker hole in the pointer tooth, a light grey plastic ring and a round centre cap; plastic palette on the skirt, gear and cap (default Black), the ring always grey. |
 | Seventysix | `SeventysixLookAndFeel` | Brushed metal insert in a plastic ring; a small spherical dimple near the insert's edge is the pointer; plastic palette for the ring (default Black), metal finish for the insert (default aluminium). |
 | Seventysix Skirted | `SeventysixSkirtedLookAndFeel` | The Seventysix ring and insert on a wide sloped plastic skirt, with an inlaid pointer line on the skirt lined up with the dimple. |
+| Encoder | `EncoderLookAndFeel` | Black crenellated cap in a dark well, inside a matte black bezel with a fixed ring of 11 LEDs that light one after another with the value; the palette colours the LEDs (default White, Black lights them warm white). |
+| Fader | `FaderLookAndFeel` | Linear slider (vertical or horizontal): ridged plastic cap with an inked centre line in a recessed slot with an 11-tick scale; plastic palette, default Black. |
+| Fader Metal | `FaderLookAndFeel (FaderProfile::ridged, true)` | Fader with a ridged metal cap brushed along the travel; metal palette, default aluminium. |
+| Classic Fader | `FaderLookAndFeel (FaderProfile::classic)` | Mixing-desk mountain-valley cap: crests near both ends, the value line in the central valley; plastic palette, default Black. |
+| Classic Fader Metal | `FaderLookAndFeel (FaderProfile::classic, true)` | Classic Fader with a brushed metal cap; metal palette, default aluminium. |
+| Crest Fader | `FaderLookAndFeel (FaderProfile::crest)` | Inverse of Classic: the value line on a narrow central crest, near-flat top beyond the valleys, rounded ends; plastic palette, default Black. |
+| Crest Fader Metal | `FaderLookAndFeel (FaderProfile::crest, true)` | Crest Fader with a brushed metal cap; metal palette, default aluminium. |
+| LED Fader | `FaderLookAndFeel (FaderProfile::crest, false, true)` | Crest cap in black plastic with an LED strip in place of the line; the plastic palette colours the LED (default White, Black lights warm white). |
+| Round Fader | `FaderLookAndFeel (FaderProfile::round)` | Domed disc cap with the value line across it; plastic palette, default Black. |
+| Round Fader Metal | `FaderLookAndFeel (FaderProfile::round, true)` | Round Fader in turned metal (concentric rings); metal palette, default aluminium. |
+| Round Fader LED | `FaderLookAndFeel (FaderProfile::round, false, true)` | Black domed disc with an LED strip coloured by the plastic palette (default White, Black lights warm white). |
+| Dimple Fader | `FaderLookAndFeel (FaderProfile::dimple)` | Disc cap with a large concave dimple inside a thin raised rim, no value line; plastic palette, default Black. |
+| Dimple Fader Metal | `FaderLookAndFeel (FaderProfile::dimple, true)` | Dimple Fader in turned metal; metal palette, default aluminium. |
+| Dimple Fader LED | `FaderLookAndFeel (FaderProfile::dimple, false, true)` | Black Dimple Fader with a lit LED ring round the dimple; the plastic palette colours the LED (default White, Black lights warm white). |
+| Bevel Fader | `FaderLookAndFeel (FaderProfile::bevel)` | Wide, short block cap: a flat face with chamfered edges on all four sides and the value line across the face; plastic palette, default Black. |
+| Bevel Fader Metal | `FaderLookAndFeel (FaderProfile::bevel, true)` | Bevel Fader in brushed metal; metal palette, default aluminium. |
+| Bevel Fader LED | `FaderLookAndFeel (FaderProfile::bevel, false, true)` | Black Bevel Fader with an LED strip across the face; the plastic palette colours the LED (default White, Black lights warm white). |
+| Bevel faders at Slim size | `FaderLookAndFeel (FaderProfile::bevel, ...)` + `setSlim (true)` | The Bevel faders with a smaller cap: width 10 % of the slider length, about half the normal cap, never wider than it. Regular track; ticks just clear of the cap. |
+| Round and Dimple faders at Slim size | `FaderLookAndFeel (...)` + `setSlim (true)` | The round and dimple faders with a smaller disc: diameter 9 % of the slider length, about half the normal disc on a typical fader, never wider than it. Slim keeps the regular track, tick positions and travel; its ticks sit closer to the track, just clear of the slim cap. |
+| Block-cap faders at Slim size | `FaderLookAndFeel (...)` + `setSlim (true)` | The block-cap faders with a smaller cap: the normal proportions sized from the track length (cap length 11.2 % of the slider length, width length / 1.55), about half the normal cap each way on a typical fader. Same palettes and track. |
+
+Fader size and ticks are options, not models: `setSlim (true)` and `setShowTicks (false)`, in HISE the slider properties `faderSize` (`Regular` / `Slim`) and `faderTicks` (on / off); the factory takes them as `namforge::FaderOptions`. The older `Slim ...` model names still load at Slim size. The preview has Fader size and Fader ticks controls, and `--shot ... --no-ticks`.
 
 The two Japan models derive from `JapanKnobLookAndFeel`, which owns the shared
 renderer. A model only chooses the `skirted` flag; shading, fluting, cap
@@ -146,11 +169,24 @@ domed.setMetalFinish (KnobMetalFinish::aluminium); // or gold / black
   The palette colour applies to the insert.
 - `OxfordCrenellatedLookAndFeel` — the same Oxford insert with a five-tooth crenulated
   skirt: large raised sections separated by the same narrow indents as before.
-- `AmericanLookAndFeel` — black four-lobed body with one slightly larger lobe, a
-  coloured insert and a Japan-style white position dot aligned with the knob
-  angle. The palette colour applies to the insert; there is no pointer line.
+- `AmericanLookAndFeel` — four-lobed metal body with one slightly larger lobe, a
+  coloured insert and a Japan-style position dot aligned with the knob angle.
+  The plastic palette colours the insert, the metal palette the body (default
+  brushed black); the dot is black on aluminium and gold, warm white on brushed
+  black. There is no pointer line.
 
 Oxford uses white pointer lines except on White and Cream, which use charcoal.
+
+## Plastic texture
+
+Plastic surfaces get a fine matte grain through the shared
+`KnobLookAndFeel::texturePlastic (g, pathOrEllipse, side [, anchor])`, called
+after a plastic fill and before its gloss. A part that slides (a fader cap)
+passes its corner as `anchor` so the grain moves with it; rotating knobs leave
+it at the origin. Strength `setPlasticTexture (0..1)`, default
+0.4; 0 is smooth. A new model calls `texturePlastic` on each plastic part and
+never on metal, LEDs or pointers. The preview app has a Plastic texture slider;
+KnobShot reads `NAMFORGE_PLASTIC_TEXTURE` for direct (non-`eng:`) renders.
 
 ## Pointer rules
 
@@ -232,6 +268,24 @@ Set the LAF on the editor so every child slider inherits it, keep the member
 before the sliders, and call `setLookAndFeel (nullptr)` in the editor destructor.
 
 ## Preview
+
+`NamForgeKnobPreview` is a live window: one large and three small draggable
+knobs sharing a value, with Model / Finish / Metal lists, an Enabled toggle and
+a light or dark panel. It draws through the HISE copy of the library and its
+`namforge::createLookAndFeel` factory, rotating wrapper included, so a knob
+moves and lights as it will in the designer; the lists come from the same
+factory. Drag or scroll a knob; double-click resets it to the middle.
+`--model <name>` opens it on that model (a designer `knobModel` name);
+`--shot <file.png> [model] [value]` writes the window to a PNG and exits.
+For a linear model (Fader) it shows a tall vertical fader, a long horizontal
+one and a small pair. `--palette <file.png> <model> [light|dark] [value]`
+writes a contact sheet of every plastic finish (faders: verticals, then
+horizontals).
+
+```powershell
+& $cmake --build build-vst --config Release --target NamForgeKnobPreview
+& build-vst\NamForgeKnobPreview_artefacts\Release\NamForgeKnobPreview.exe
+```
 
 `NamForgeKnobShot` renders min / centre / max at 560 px. Pass a comma-separated
 position list as the last argument to check the light at angles that are not

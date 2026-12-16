@@ -100,6 +100,7 @@ public:
             grad.addColour (0.5, body);
             g.setGradientFill (grad);
             g.fillPath (skirt);
+            texturePlastic (g, skirt, side);
         }
 
         // Low-contrast bumps; they turn with the body, their light stays put.
@@ -162,6 +163,7 @@ public:
                                       capC.x - dir.x * capR, capC.y - dir.y * capR, false);
             g.setGradientFill (cap);
             g.fillEllipse (circle (capC, capR));
+            texturePlastic (g, circle (capC, capR), side);
 
             // Soft rim light on the upper-left edge, a dark edge opposite.
             juce::ColourGradient rim (juce::Colours::white.withAlpha (0.22f),

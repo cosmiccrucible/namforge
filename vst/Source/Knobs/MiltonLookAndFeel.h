@@ -98,6 +98,7 @@ public:
             fill.addColour (0.50, plasticDark (0.25f));
             g.setGradientFill (fill);
             g.fillPath (body);
+            texturePlastic (g, body, side);
         }
 
         // Deep fluting.
@@ -139,6 +140,7 @@ public:
             top.addColour (0.5, plasticColour);
             g.setGradientFill (top);
             g.fillEllipse (circle (shoulderR));
+            texturePlastic (g, circle (shoulderR), side);
 
             const int steps = 96;
             for (int i = 0; i < steps; ++i)

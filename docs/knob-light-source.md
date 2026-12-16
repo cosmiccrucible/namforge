@@ -191,7 +191,12 @@ inner->setLightPreRotation (angle - mid);
 ```
 
 `KnobLight` subtracts that angle from its screen azimuth, so the highlight lands
-on the panel direction after the transform. Everything else that is placed by
+on the panel direction after the transform.
+
+A model with parts that must stay on the panel and read the value (Encoder's
+LED ring) returns true from `handlesOwnRotation()`. The wrapper then sets a zero
+pre-rotation and draws it with the real value and no transform; the model turns
+its moving parts itself. Everything else that is placed by
 hand rather than by the light uses the same compensation:
 
 - gradients: `light.panelPoint (centre, dx, dy)` for both ends;

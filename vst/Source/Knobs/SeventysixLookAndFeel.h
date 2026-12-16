@@ -93,16 +93,16 @@ public:
         }
 
         if (hasSkirt)
-            drawSkirt (g, centre, outerR, ringR, angle, dir);
+            drawSkirt (g, centre, outerR, ringR, angle, dir, side);
 
-        drawRing (g, centre, ringR, metalR, dir);
+        drawRing (g, centre, ringR, metalR, dir, side);
         drawInsert (g, centre, metalR, angle, dir);
     }
 
 private:
     void drawSkirt (juce::Graphics& g, juce::Point<float> centre,
                     float outerR, float ringR, float angle,
-                    juce::Point<float> dir) const
+                    juce::Point<float> dir, float side) const
     {
         auto circle = [&centre] (float r)
         {
@@ -122,6 +122,7 @@ private:
             skirt.addColour (0.60, plasticDark (0.12f));
             g.setGradientFill (skirt);
             g.fillPath (disc);
+            texturePlastic (g, disc, side);
         }
 
         juce::Graphics::ScopedSaveState clip (g);
@@ -191,7 +192,7 @@ private:
     }
 
     void drawRing (juce::Graphics& g, juce::Point<float> centre,
-                   float ringR, float metalR, juce::Point<float> dir) const
+                   float ringR, float metalR, juce::Point<float> dir, float side) const
     {
         auto circle = [&centre] (float r)
         {
@@ -209,6 +210,7 @@ private:
             body.addColour (0.5, plasticDark (0.10f));
             g.setGradientFill (body);
             g.fillPath (ring);
+            texturePlastic (g, ring, side);
         }
 
         // Lip of the ring: a bright arc toward the light, shaded opposite.

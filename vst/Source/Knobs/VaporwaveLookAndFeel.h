@@ -82,11 +82,13 @@ public:
             bezel.addColour (0.45, juce::Colour (0xff101010));
             g.setGradientFill (bezel);
             g.fillPath (ring);
+            texturePlastic (g, ring, side);
         }
 
         // Flat face.
         g.setColour (plasticColour);
         g.fillEllipse (circle (faceR));
+        texturePlastic (g, circle (faceR), side);
 
         // Inner shadow on the far edge and a thin light rim on the lit edge.
         {

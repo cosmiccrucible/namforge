@@ -2,6 +2,8 @@
 
 #include <cmath>
 
+#include <vector>
+
 #include <juce_gui_basics/juce_gui_basics.h>
 
 /** One fixed key light for the whole knob collection.
@@ -276,6 +278,12 @@ public:
 
     float getLightPreRotation() const noexcept { return light.preRotationRadians; }
 
+    /** True for a model with parts that must stay on the panel and read the
+        value (Encoder's LED ring). A host that turns the finished drawing to
+        the value (HISE's RotatingLookAndFeel) then passes the real value
+        through untransformed and the model rotates its moving parts itself. */
+    virtual bool handlesOwnRotation() const noexcept { return false; }
+
     /** Dark-side shading scale, 1 = original strength (default 0.65). */
     void setShadowDepth (float depth) noexcept { light.shadowDepth = depth; }
     float getShadowDepth() const noexcept      { return light.shadowDepth; }
@@ -287,8 +295,80 @@ public:
         light.metalContrast   = contrast;
     }
 
+    /** Fine matte grain on plastic surfaces: 0 = smooth, 1 = the strongest
+        intended amount. Default 0.4 (chosen by eye, 2026-12-12). */
+    static constexpr float defaultPlasticTexture = 0.4f;
+
+    void setPlasticTexture (float amount) noexcept { plasticTexture = juce::jlimit (0.0f, 1.0f, amount); }
+    float getPlasticTexture() const noexcept       { return plasticTexture; }
+
 protected:
+    /** Lays the plastic grain over `area` (call after the plastic fill and
+        before highlights). The grain is a tiled, low-contrast speckle whose
+        size follows the knob, so it reads the same at every knob size. It is
+        drawn in the knob's own frame, so it turns with a rotating knob, as a
+        moulded surface does.
+
+        `anchor` pins the grain tile to a point that moves with the part. A
+        knob leaves it at the origin (the host's rotation carries the grain);
+        a part that slides, such as a fader cap, passes its own corner so the
+        grain travels with it instead of the part sliding through a fixed
+        grain. The anchor is rounded to whole pixels to keep the grain crisp. */
+    void texturePlastic (juce::Graphics& g, const juce::Path& area, float side,
+                         juce::Point<float> anchor = {}) const
+    {
+        if (plasticTexture <= 0.0f || area.isEmpty())
+            return;
+
+        static const juce::Image grain = makePlasticGrain();
+
+        juce::Graphics::ScopedSaveState state (g);
+        g.reduceClipRegion (area, {});
+
+        const float scale = juce::jmax (1.0f, side / 360.0f);
+        g.setFillType (juce::FillType (grain, juce::AffineTransform::scale (scale)
+                                                  .translated (std::round (anchor.x), std::round (anchor.y))));
+        g.setOpacity (plasticTexture);
+        g.fillPath (area);
+    }
+
+    /** texturePlastic over an ellipse inscribed in `ellipse`. */
+    void texturePlastic (juce::Graphics& g, juce::Rectangle<float> ellipse, float side) const
+    {
+        juce::Path p;
+        p.addEllipse (ellipse);
+        texturePlastic (g, p, side);
+    }
+
     KnobLight light;
+    float plasticTexture = defaultPlasticTexture;
+
+private:
+    /** 128 px tileable speckle: fine per-pixel noise plus a softer 2 px
+        component, as light and dark specks of at most about 9 % alpha. */
+    static juce::Image makePlasticGrain()
+    {
+        constexpr int size = 128;
+        juce::Image img (juce::Image::ARGB, size, size, true);
+        juce::Random rng (0x5eed);
+
+        std::vector<float> coarse ((size / 2) * (size / 2));
+        for (auto& c : coarse)
+            c = rng.nextFloat() * 2.0f - 1.0f;
+
+        for (int y = 0; y < size; ++y)
+        {
+            for (int x = 0; x < size; ++x)
+            {
+                const float fine = rng.nextFloat() * 2.0f - 1.0f;
+                const float v    = 0.65f * fine + 0.35f * coarse[(size_t) ((y / 2) * (size / 2) + x / 2)];
+                const auto  base = v > 0.0f ? juce::Colours::white : juce::Colours::black;
+                img.setPixelAt (x, y, base.withAlpha (juce::jmin (1.0f, std::abs (v)) * 0.09f));
+            }
+        }
+
+        return img;
+    }
 };
 
 /** Named plastic finishes for the knob library.

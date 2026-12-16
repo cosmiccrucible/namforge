@@ -101,6 +101,7 @@ public:
             top.addColour (0.45, plasticColour);
             g.setGradientFill (top);
             g.fillPath (outline);
+            texturePlastic (g, outline, side);
         }
 
         // Rounded top edge: lit toward the light, darker on the far side.
@@ -139,6 +140,7 @@ public:
                                         false);
             g.setGradientFill (floor);
             g.fillEllipse (circle (centre, dishR));
+            texturePlastic (g, circle (centre, dishR), side);
 
             // The rim shades the floor on the light side.
             for (int i = 0; i < 5; ++i)

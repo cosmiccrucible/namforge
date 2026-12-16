@@ -84,6 +84,10 @@ public:
             face.addColour (0.5, plasticColour);
             g.setGradientFill (face);
             g.fillEllipse (circle (centre, R));
+
+            juce::Path faceArea;
+            faceArea.addEllipse (circle (centre, R));
+            texturePlastic (g, faceArea, side);
         }
 
         // Rounded edge: a narrow band, lit toward the light, shaded opposite.

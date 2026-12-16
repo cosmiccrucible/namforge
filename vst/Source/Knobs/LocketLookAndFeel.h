@@ -101,6 +101,7 @@ public:
             fill.addColour (0.5, body);
             g.setGradientFill (fill);
             g.fillPath (outline);
+            texturePlastic (g, outline, side);
         }
 
         // Rounded glossy edge: a bright band toward the light, dark opposite.
@@ -172,6 +173,7 @@ public:
             cap.addColour (0.5, plasticColour);
             g.setGradientFill (cap);
             g.fillEllipse (circle (centre, capR));
+            texturePlastic (g, circle (centre, capR), side);
 
             juce::Path capPath;
             capPath.addEllipse (circle (centre, capR));

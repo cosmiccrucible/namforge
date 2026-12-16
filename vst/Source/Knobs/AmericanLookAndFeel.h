@@ -6,7 +6,16 @@
 
 #include "KnobColours.h"
 
-/** American knob: black four-lobed body with a coloured insert and a Japan-style position dot. */
+/** American knob: four-lobed metal body with a coloured insert and a
+    Japan-style position dot.
+
+    The body takes the metal palette (`setMetalFinish`, HISE `knobMetal`;
+    default brushed black), the insert the plastic palette. The dot follows
+    the pointer rule against the metal: warm white on brushed black, near
+    black on aluminium and gold. The dark ring that bounds the insert is
+    concentric and of constant width; every offset shadow is placed in panel
+    space, so nothing swings as the HISE wrapper turns the knob.
+*/
 class AmericanLookAndFeel : public KnobLookAndFeel
 {
 public:
@@ -20,6 +29,17 @@ public:
     {
         plasticColour = getKnobFinishColour (f);
     }
+
+    void setMetalColour (juce::Colour c) noexcept { metalColour = c; }
+    juce::Colour getMetalColour() const noexcept  { return metalColour; }
+
+    void setMetalFinish (KnobMetalFinish f) noexcept
+    {
+        metalFinish = f;
+        metalColour = getKnobMetalColour (f);
+    }
+
+    KnobMetalFinish getMetalFinish() const noexcept { return metalFinish; }
 
 
     void drawRotarySlider (juce::Graphics& g,
@@ -89,15 +109,18 @@ public:
 
         const auto body = makeBody (R);
 
+        // Metal body: the collection's metal gradient, lit toward the light.
         {
-            juce::ColourGradient fill (juce::Colour (0xff4a4a4a),
+            juce::ColourGradient fill (metalLight (0.30f),
                                        centre.x + panelLight.x * R * 0.62f,
                                        centre.y + panelLight.y * R * 0.62f,
-                                       light.shadeToward (juce::Colour (0xff1a1a1a), juce::Colour (0xff030303)),
+                                       metalDark (0.62f),
                                        centre.x - panelLight.x * R * 0.60f,
                                        centre.y - panelLight.y * R * 0.60f,
                                        false);
-            fill.addColour (0.44, juce::Colour (0xff1a1a1a));
+            fill.addColour (0.26, metalLight (0.10f));
+            fill.addColour (0.48, metalColour);
+            fill.addColour (0.78, metalDark (0.28f));
             g.setGradientFill (fill);
             g.fillPath (body);
         }
@@ -108,7 +131,17 @@ public:
             clipPath.addPath (body);
             g.reduceClipRegion (clipPath, {});
 
-            juce::ColourGradient gloss (juce::Colours::white.withAlpha (0.18f),
+            // Fine brushed grain: concentric, so it reads the same at any angle.
+            const int rings = juce::jlimit (30, 160, (int) (R * 0.55f));
+
+            for (int i = 1; i <= rings; ++i)
+            {
+                const float rr = R * (0.05f + 1.05f * (float) i / (float) rings);
+                g.setColour ((i & 1 ? juce::Colours::white : juce::Colours::black).withAlpha (0.018f));
+                g.drawEllipse (circle (rr), 0.7f);
+            }
+
+            juce::ColourGradient gloss (juce::Colours::white.withAlpha (light.metalHighlight (0.16f)),
                                         centre.x + panelLight.x * R * 0.68f,
                                         centre.y + panelLight.y * R * 0.68f,
                                         juce::Colours::transparentWhite,
@@ -137,9 +170,12 @@ public:
         g.setColour (juce::Colours::black.withAlpha (0.70f));
         g.strokePath (body, juce::PathStrokeType (juce::jmax (0.8f, R * 0.010f)));
 
-        // Recessed cap.
-        g.setColour (juce::Colours::black.withAlpha (0.55f));
-        g.fillEllipse (circle (capR * 1.12f).translated (0.0f, R * 0.016f));
+        // Recess round the insert: a concentric dark ring of constant width,
+        // plus a soft drop on the panel-down side placed in panel space.
+        g.setColour (juce::Colours::black.withAlpha (0.25f));
+        g.fillEllipse (light.panelRect (circle (capR * 1.10f), 0.0f, R * 0.012f));
+        g.setColour (juce::Colours::black.withAlpha (0.62f));
+        g.fillEllipse (circle (capR * 1.10f));
 
         {
             juce::ColourGradient insert (plasticLit (0.10f),
@@ -152,6 +188,7 @@ public:
             insert.addColour (0.55, plasticColour);
             g.setGradientFill (insert);
             g.fillEllipse (circle (capR));
+            texturePlastic (g, circle (capR), side);
         }
 
         g.setColour (juce::Colours::black.withAlpha (0.50f));
@@ -181,9 +218,13 @@ public:
             g.setColour (juce::Colours::black.withAlpha (0.65f));
             g.fillEllipse (juce::Rectangle<float> (dotRadius * 2.32f,
                                                    dotRadius * 2.32f)
-                               .withCentre (dotCentre.translated (0.0f, R * 0.010f)));
+                               .withCentre (dotCentre + light.panelOffset (0.0f, R * 0.010f)));
 
-            const auto indicator = getKnobIndicatorColour (juce::Colour (0xff0b0b0b));
+            // Pointer rule on metal, as Domed: near black on aluminium and
+            // gold, warm white on brushed black.
+            const auto indicator = metalColour.getPerceivedBrightness() > 0.5f
+                                       ? juce::Colour (0xff111111)
+                                       : juce::Colour (0xfffff8e8);
             juce::ColourGradient dot (indicator.interpolatedWith (juce::Colours::white, 0.10f),
                                       dotCentre.x + panelLight.x * dotRadius * 0.42f,
                                       dotCentre.y + panelLight.y * dotRadius * 0.42f,
@@ -209,5 +250,17 @@ private:
     juce::Colour plasticLit (float t) const { return plasticColour.interpolatedWith (juce::Colours::white, t); }
     juce::Colour plasticDark (float t) const { return plasticColour.interpolatedWith (juce::Colours::black, light.shade (t)); }
 
+    juce::Colour metalLight (float t) const
+    {
+        return metalColour.interpolatedWith (juce::Colours::white, light.metalHighlight (t));
+    }
+
+    juce::Colour metalDark (float t) const
+    {
+        return metalColour.interpolatedWith (juce::Colours::black, light.metalDark (t));
+    }
+
     juce::Colour plasticColour { 0xff2f6fb5 };
+    KnobMetalFinish metalFinish { KnobMetalFinish::black };
+    juce::Colour metalColour { getKnobMetalColour (KnobMetalFinish::black) };
 };

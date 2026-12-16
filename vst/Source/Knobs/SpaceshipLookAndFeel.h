@@ -183,6 +183,7 @@ public:
                                            false);
             g.setGradientFill (ringFill);
             g.fillPath (ring);
+            texturePlastic (g, ring, side);
 
             if (detailed)
             {

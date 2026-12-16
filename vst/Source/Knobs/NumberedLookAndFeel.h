@@ -77,6 +77,7 @@ public:
             skirt.addColour (0.53, plasticColour);
             g.setGradientFill (skirt);
             g.fillEllipse (circle (R));
+            texturePlastic (g, circle (R), side);
         }
 
         g.setColour (juce::Colours::black.withAlpha (0.65f));
@@ -111,6 +112,7 @@ public:
             top.addColour (0.58, plasticColour);
             g.setGradientFill (top);
             g.fillEllipse (circle (topR));
+            texturePlastic (g, circle (topR), side);
         }
 
         // Fine knurling around the cylinder edge.
