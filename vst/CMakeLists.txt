@@ -157,11 +157,9 @@ target_sources(NamForgeKnobShot PRIVATE
     Source/EngineKnobBridge.cpp
 )
 
-# The bridge renders through the HISE copy of the knob library, so the shot tool
-# can reproduce what the designer draws (namforge::RotatingLookAndFeel).
-target_include_directories(NamForgeKnobShot PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/../../hise-engine/hi_tools"
-)
+# The bridge renders through namforge::createLookAndFeel (Source/Knobs, generated
+# from cce-shell/modules/nf_widgets), so the shot tool can reproduce what the
+# designer draws (namforge::RotatingLookAndFeel).
 
 target_compile_definitions(NamForgeKnobShot PRIVATE
     JUCE_WEB_BROWSER=0
@@ -177,16 +175,13 @@ target_link_libraries(NamForgeKnobShot
         juce::juce_recommended_warning_flags
 )
 
-# Live knob preview: a window with draggable knobs drawn through the HISE copy of
-# the knob library (the same factory and rotating wrapper as the designer).
+# Live knob preview: a window with draggable knobs drawn through the knob library
+# factory (the same code and rotating wrapper as the designer; Source/Knobs is
+# generated from cce-shell/modules/nf_widgets).
 juce_add_gui_app(NamForgeKnobPreview PRODUCT_NAME "NamForgeKnobPreview")
 
 target_sources(NamForgeKnobPreview PRIVATE
     Source/KnobPreview.cpp
-)
-
-target_include_directories(NamForgeKnobPreview PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/../../hise-engine/hi_tools"
 )
 
 target_compile_definitions(NamForgeKnobPreview PRIVATE

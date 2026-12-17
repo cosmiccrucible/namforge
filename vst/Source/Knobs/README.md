@@ -1,5 +1,15 @@
 # Nam Forge knob collection
 
+## Where this lives
+
+The single source is the `nf_widgets` JUCE module in the `cce-shell` repository
+(`cce-shell/modules/nf_widgets/Knobs/` and `.../Meters/`). `namforge/vst/Source/Knobs`
+and `Source/Meters` and `hise-engine/hi_tools/hi_tools/NamForgeKnobs` and
+`NamForgeMeters` are **generated copies**: edit only in `cce-shell`, then run
+`python cce-shell/tools/sync_widgets.py` (`--check` verifies). The knob code
+compiles on both JUCE 6.1.3 (HISE) and JUCE 8 through `NfJuceCompat.h`;
+`python cce-shell/tools/check_juce_compat.py` proves it.
+
 Vector JUCE LookAndFeel models. No images or fonts, and every dimension scales
 from the slider bounds.
 
@@ -271,9 +281,9 @@ before the sliders, and call `setLookAndFeel (nullptr)` in the editor destructor
 
 `NamForgeKnobPreview` is a live window: one large and three small draggable
 knobs sharing a value, with Model / Finish / Metal lists, an Enabled toggle and
-a light or dark panel. It draws through the HISE copy of the library and its
-`namforge::createLookAndFeel` factory, rotating wrapper included, so a knob
-moves and lights as it will in the designer; the lists come from the same
+a light or dark panel. It draws through the library's
+`namforge::createLookAndFeel` factory (`NamForgeKnobs.h`), rotating wrapper included,
+so a knob moves and lights as it will in the designer; the lists come from the same
 factory. Drag or scroll a knob; double-click resets it to the middle.
 `--model <name>` opens it on that model (a designer `knobModel` name);
 `--shot <file.png> [model] [value]` writes the window to a PNG and exits.

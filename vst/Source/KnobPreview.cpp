@@ -2,10 +2,10 @@
 
     NamForgeKnobPreview: a live, draggable preview of the knob collection.
 
-    Draws through the HISE copy of the knob library
-    (hise-engine/hi_tools/hi_tools/NamForgeKnobs) and its
-    namforge::createLookAndFeel factory, wrapper included, so a knob moves and
-    lights exactly as it will in the HISE designer. The model, finish and metal
+    Draws through the namforge::createLookAndFeel factory of the knob library
+    (Source/Knobs, generated from cce-shell/modules/nf_widgets, the same code
+    HISE uses), wrapper included, so a knob moves and lights exactly as it will
+    in the HISE designer. The model, finish and metal
     lists come from the same factory, so they always match the designer's
     knobModel / knobFinish / knobMetal choices.
 
@@ -17,7 +17,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-#include "hi_tools/NamForgeKnobs/NamForgeKnobs.h"
+#include "Knobs/NamForgeKnobs.h"
 
 namespace
 {

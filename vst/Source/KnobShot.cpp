@@ -125,7 +125,7 @@ namespace
 }
 
 
-// Renders through the HISE copy of the knob library (see EngineKnobBridge.cpp).
+// Renders through the namforge::createLookAndFeel factory, the same one HISE uses (see EngineKnobBridge.cpp).
 juce::LookAndFeel* createEngineKnobLookAndFeel (const juce::String& model,
                                                const juce::String& finish,
                                                const juce::String& metal);

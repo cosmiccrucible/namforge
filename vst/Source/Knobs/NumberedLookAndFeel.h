@@ -5,6 +5,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "KnobColours.h"
+#include "NfJuceCompat.h"
 
 /** Numbered knob: a numbered skirt knob, straight-on, without text labels. */
 class NumberedLookAndFeel : public KnobLookAndFeel
@@ -158,7 +159,7 @@ public:
             const float skirtWidth = R - topR;
             const float numberR = R * 0.832f;   // outer part of the skirt, clear of the top ring
             const float fontSize = juce::jmax (8.0f, skirtWidth * 0.96f);
-            juce::Font font (juce::FontOptions (fontSize).withStyle ("Bold"));
+            juce::Font font = namforge::compat::makeFont (fontSize, true);
             font = font.boldened();
             g.setFont (font);
 
