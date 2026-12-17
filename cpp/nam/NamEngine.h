@@ -220,7 +220,7 @@ struct Kernel final : IKernel
   }
   int receptiveField() const override
   {
-    int rf = a2::kHeadKernel - 1;
+    int rf = E->head_lookback; // (head kernel - 1) * scale
     for (int l = 0; l < a2::kLayers; ++l)
       rf += E->lookback[l];
     return rf;
@@ -304,7 +304,7 @@ public:
     desc_.weights = nullptr;
   }
 
-  // Any integer dilation scale 1..16 (the engine multiplies every layer dilation by it; the head is not scaled).
+  // Any integer dilation scale 1..16 (the engine multiplies every layer dilation and the head's tap spacing by it).
   // Allocates the aligned state block here. Returns false (and stays unprepared) for a scale outside 1..16
   // or an unsupported model.
   bool prepare(double /*sampleRate*/, int /*maxBlockSize*/, int dilationScale = 1)
@@ -419,7 +419,7 @@ public:
   }
   const char* instructionSet() const { return eng_ ? eng_->isa() : "none"; }
   // Receptive field in samples (0 when unprepared): sum over the layers of (kernel - 1) * dilation * scale, plus
-  // the head kernel minus 1. The model is feed-forward, so after this many samples of live input (with the live
+  // (head kernel - 1) * scale. The model is feed-forward, so after this many samples of live input (with the live
   // knobs) the state is identical to that of an engine that has run forever; the output is then bit-identical.
   int receptiveField() const { return (eng_ && prepared_) ? eng_->receptiveField() : 0; }
 
@@ -585,7 +585,7 @@ private:
 // by setQuality); prepare / reset / process from the audio thread only.
 //
 // Click-free switch. The model is feed-forward with a finite receptive field RF (NamParamEngine::receptiveField:
-// 6331 * scale + 15 samples for the 23-layer models: 6346 at scale 1, 25339 at scale 4). The engine state is only its history rings,
+// 6346 * scale samples for the 23-layer models: 6346 at scale 1, 25384 at scale 4). The engine state is only its history rings,
 // so an engine that has processed RF samples of live input with the live knobs is bit-identical to one that ran
 // the whole time. A quality change therefore never resets an engine:
 //   Steady  - only the active engine runs.

@@ -23,13 +23,14 @@ The header comment of `NamEngine.h` lists every behaviour that differs from `Nam
   LeakyReLU 0.01, 4 or 8 channels, the A2 kernel-size and dilation pattern, `input_channels` 1..8). Static models
   (no knobs) run here too.
 - **Old `NamA2Core`** (through `NamA2DualCore`): any other model, for example Peavey R5P5 static (8 layers, tanh).
-  Kept unchanged as the reference.
+  The reference implementation. Since 2026-12-17 both backends space the head's taps by the dilation scale
+  (engine `v2`); before, 2x/4x ran the head unscaled and sounded brighter than the 48 kHz model.
 
 `usesA2Engine()` tells which one runs.
 
 ## Header-only, no arch flags
 
-- No `.c`/`.cpp` file to add. Everything is `inline` in a versioned inline namespace `namforge::nam_engine_v1_<level>_<arch>_<hooks>`, so any
+- No `.c`/`.cpp` file to add. Everything is `inline` in a versioned inline namespace `namforge::nam_engine_v2_<level>_<arch>_<hooks>`, so any
   number of translation units, or several nodes in one DLL, link without clashes. A host that ships a different
   engine version, or a TU built with other SIMD/arch switches, gets different symbols, not a silent ODR merge;
   on MSVC mixing such TUs is a link error (`detect_mismatch`).

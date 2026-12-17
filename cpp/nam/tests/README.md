@@ -38,6 +38,10 @@ share namespace names).
 - `parity`: `NamEngine` against the old `NamA2Core` for every descriptor, scales 1/2/4, block sizes
   1/64/128/1000/4000, knobs min/mid/max/mixed and a mid-stream jump, both qualities for Full+Eco pairs. A2
   rows pass at <= -110 dB ESR; fallback rows (StaticProbe, PeaveyEco6 and other non-A2 shapes) must be bit-identical.
+- `scale`: is dilation scale s the same model at s times the rate? Every convolution (layers and head) has
+  its taps s samples apart, so scale s on an interleaved input must equal the interleaved scale-1 outputs of
+  each phase. Every descriptor, `NamEngine` and `NamA2Core`, scales 2/3/4, pass at <= -110 dB ESR. This is the
+  check that catches a convolution left unscaled (the head was, before 2026-12-17: 2x was audibly brighter).
 - `front`: `NamEngine` API behaviour (backend choice, static models, missing Eco, quality default and meaning,
   oversized and in-place blocks, allocation, lifecycle, groups).
 - `policy`, `group`, `nan`, `clamp`, `xfade`, `alloc`, `stress`, `guard`: suites ported from the prototype

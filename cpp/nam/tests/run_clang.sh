@@ -7,7 +7,7 @@
 set -u
 BUILD=$1; LOGS=$2; SAN=${3:-none}; shift 3 2>/dev/null || shift $#
 MODES=("$@")
-[ ${#MODES[@]} -eq 0 ] && MODES=(info front parity policy group nan clamp xfade alloc stress guard)
+[ ${#MODES[@]} -eq 0 ] && MODES=(info front parity scale policy group nan clamp xfade alloc stress guard)
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$BUILD" "$LOGS"
 EXTRA=""

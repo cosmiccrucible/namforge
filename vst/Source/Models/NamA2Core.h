@@ -57,6 +57,7 @@ public:
     head_w_.clear();
     head_hist_.clear();
     head_pos_ = 0;
+    dilation_scale_ = 1; // load() lays every history out for scale 1; prepare() rescales
     head_hist_size_ = std::max(1, desc.head_kernel);
     head_hist_.assign(static_cast<size_t>(desc.channels) * head_hist_size_, 0.0f);
     prepared_ = false;
@@ -149,8 +150,9 @@ public:
     dilation_scale_ = std::max(1, dilationScale);
 
     // The model was trained at 48 kHz. Oversampling runs it at 48k * scale,
-    // so the dilations are scaled to preserve the receptive field's time
-    // constant. History lengths must be rebuilt for the new scale.
+    // so every dilation is scaled to preserve the time each convolution
+    // spans: the layers' and the head's (its taps become `scale` samples
+    // apart). History lengths must be rebuilt for the new scale.
     warmup_samples_ = 1;
     for (Layer& L : layers_)
     {
@@ -160,7 +162,10 @@ public:
       L.pos = 0;
       warmup_samples_ += (L.kernel_size - 1) * L.dilation;
     }
-    warmup_samples_ += desc_.head_kernel - 1;
+    head_hist_size_ = std::max(1, (desc_.head_kernel - 1) * dilation_scale_ + 1);
+    head_hist_.assign(static_cast<size_t>(desc_.channels) * head_hist_size_, 0.0f);
+    head_pos_ = 0;
+    warmup_samples_ += (desc_.head_kernel - 1) * dilation_scale_;
     warmup_samples_ = std::max(0, warmup_samples_ - 1);
 
     reset();
@@ -347,9 +352,10 @@ public:
         head_hist_[static_cast<size_t>(HP) * C + c] = head_acc[c];
 
       float y = head_b_;
-      for (int tap = 0; tap < head_hist_size_; ++tap)
+      const int HK = desc_.head_kernel;
+      for (int tap = 0; tap < HK; ++tap)
       {
-        int idx = HP - (head_hist_size_ - 1 - tap);
+        int idx = HP - (HK - 1 - tap) * dilation_scale_;
         if (idx < 0) idx += head_hist_size_;
         const float* NAM_RESTRICT hptr = &head_hist_[static_cast<size_t>(idx) * C];
         const float* NAM_RESTRICT wptr = &head_w_[static_cast<size_t>(tap) * C];

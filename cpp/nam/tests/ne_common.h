@@ -150,7 +150,7 @@ inline Metric metric(const float* a, const float* r, int from, int to)
 inline int rfOf(const ModelInfo& mi, int scale)
 {
   static const int dil[23] = {1, 3, 7, 17, 41, 101, 239, 1, 3, 7, 17, 41, 101, 239, 1, 13, 1, 3, 7, 17, 41, 101, 239};
-  int rfl = 15;
+  int rfl = 15 * scale; // the head: 16 taps, scale apart
   for (int l = 0; l < mi.L; ++l) rfl += (mi.kernels[l] - 1) * dil[l] * scale;
   return rfl;
 }

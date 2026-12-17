@@ -1,10 +1,11 @@
 // NamEngine test harness. Usage: ne_tests <mode> [model|all] [scales csv]
-// Modes: info parity front policy group nan clamp xfade alloc stress guard timing
+// Modes: info parity scale front policy group nan clamp xfade alloc stress guard timing
 #include "ne_common.h"
 #include "ne_parity.h"
 #include "ne_front.h"
 #include "ne_ported.h"
 #include "ne_timing.h"
+#include "ne_scale.h"
 
 // ---- allocation counter: global operator new override ------------------------------------------------------------
 void* operator new(std::size_t n)
@@ -63,6 +64,7 @@ int main(int argc, char** argv)
     return 0;
   }
   if (mode == "parity") { parity::run(only); return parity::g_counts.fail ? 1 : 0; }
+  if (mode == "scale") { scalecheck::run(only); return scalecheck::g_counts.fail ? 1 : 0; }
   if (mode == "front") { front::run(); return front::g_counts.fail ? 1 : 0; }
   if (mode == "timing") { timing::run(only); return 0; }
   return ported::run(mode, only);

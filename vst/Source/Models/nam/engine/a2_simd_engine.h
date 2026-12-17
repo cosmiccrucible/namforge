@@ -65,6 +65,19 @@ inline int a2_simd_ring_columns_of(int l, int max_frames, int scale)
     return 2 * a2_simd_period_of(a2_simd_lookback_of(l, scale), max_frames) + max_frames + A2_SIMD_PAD;
 }
 
+/* The head is a dilated convolution too: its 16 taps are `scale` frames apart, so at 48 kHz * scale they
+ * span the same time as at 48 kHz. (Before 2026-12-17 the head was not scaled, which changed the tone at
+ * scale 2 and above: too bright, a 2x-vs-48k ESR of -4 to -11 dB instead of -22 to -48 dB.) */
+inline int a2_simd_head_lookback_of(int scale)
+{
+    return (A2_SIMD_HEAD_KERNEL - 1) * scale;
+}
+
+inline int a2_simd_head_columns_of(int max_frames, int scale)
+{
+    return 2 * a2_simd_period_of(a2_simd_head_lookback_of(scale), max_frames) + max_frames + A2_SIMD_PAD;
+}
+
 /* Floats of history planes (all layers, all channels) at a scale. */
 inline size_t a2_simd_ring_floats(int scale)
 {
@@ -296,7 +309,7 @@ inline void reset(inst_t * inst)
 {
     state_t* s = inst->state;
     memset(inst->rings, 0, a2_simd_ring_floats(inst->scale) * sizeof(float));
-    memset(inst->head_ring, 0, (size_t)A2_SIMD_CHANNELS * head_columns * sizeof(float));
+    memset(inst->head_ring, 0, (size_t)A2_SIMD_CHANNELS * (size_t)inst->head_columns * sizeof(float));
     for (int l = 0; l < A2_SIMD_LAYERS; l++)
         s->write_pos[l] = 0;
     s->head_write_pos = 0;
@@ -309,7 +322,8 @@ inline size_t state_bytes(int scale)
     if (scale < A2_SIMD_MIN_SCALE || scale > A2_SIMD_MAX_SCALE)
         return 0;
     return A2_SIMD_STATE_HEADER +
-           (a2_simd_ring_floats(scale) + (size_t)A2_SIMD_CHANNELS * head_columns) * sizeof(float);
+           (a2_simd_ring_floats(scale) + (size_t)A2_SIMD_CHANNELS * (size_t)a2_simd_head_columns_of(A2_SIMD_MAX, scale)) *
+               sizeof(float);
 }
 
 inline int init(inst_t * inst, const weights_t * weights, void* state,
@@ -333,6 +347,8 @@ inline int init(inst_t * inst, const weights_t * weights, void* state,
     }
     inst->rings = base;
     inst->head_ring = base + off;
+    inst->head_lookback = a2_simd_head_lookback_of(scale);
+    inst->head_columns = a2_simd_head_columns_of(A2_SIMD_MAX, scale);
     inst->run = A2_SIMD_RUN;
     reset(inst);
     return 0;
@@ -400,10 +416,10 @@ inline float prewarm_constant(inst_t * inst, float x)
     }
 
     {
-        const int hat = a2_simd_block_at(a2_simd_period_of(A2_SIMD_HEAD_KERNEL - 1, A2_SIMD_MAX), 0);
+        const int hat = a2_simd_block_at(a2_simd_period_of(inst->head_lookback, A2_SIMD_MAX), 0);
         for (int c = 0; c < C; c++)
-            for (int f = hat - (A2_SIMD_HEAD_KERNEL - 1); f < hat; f++)
-                inst->head_ring[(size_t)c * head_columns + f] = head[c];
+            for (int f = hat - inst->head_lookback; f < hat; f++)
+                inst->head_ring[(size_t)c * (size_t)inst->head_columns + f] = head[c];
     }
     s->head_write_pos = 0;
 

@@ -514,9 +514,9 @@ static void doXfade(const std::vector<float>& in)
       const int RFmax = std::max(c.rf[0], c.rf[1]);
       c.N = ((S0 + RFmax + F + 3000 + B - 1) / B) * B;
       plain(mf, scale, in, c.N, c.ref[0]); plain(me, scale, in, c.N, c.ref[1]);
-      std::snprintf(tag, sizeof tag, "model=%s scale=%d RF_full=%d RF_eco=%d (formula %d*%d+15 for 23 layers) F=%d", pr.name, scale, c.rf[0], c.rf[1], 6331, scale, F);
+      std::snprintf(tag, sizeof tag, "model=%s scale=%d RF_full=%d RF_eco=%d (formula %d*%d for 23 layers) F=%d", pr.name, scale, c.rf[0], c.rf[1], 6346, scale, F);
       ne_printf("XFADE info %s\n", tag);
-      xfCheck(rfOf(mf, scale) == c.rf[0] && rfOf(me, scale) == c.rf[1], "receptiveField() == harness rfOf (sum (K-1)*dil*scale + 15)", tag);
+      xfCheck(rfOf(mf, scale) == c.rf[0] && rfOf(me, scale) == c.rf[1], "receptiveField() == harness rfOf (sum (K-1)*dil*scale + 15*scale)", tag);
 
       for (int dir = 0; dir < 2; ++dir) { // 0: Eco->Full, 1: Full->Eco
         const Quality startQ = dir == 0 ? Quality::Eco : Quality::Full, tgtQ = dir == 0 ? Quality::Full : Quality::Eco;

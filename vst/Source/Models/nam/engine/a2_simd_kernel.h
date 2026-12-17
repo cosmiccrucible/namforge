@@ -180,9 +180,10 @@ K_INLINE void K_NAME(layer)(const float* conv, const float* bias, const float* m
 }
 
 /* NV vectors of output frames from the head's history: a 16-tap convolution
- * from every channel down to one, plus bias, times head_scale. */
+ * from every channel down to one, taps hd (the dilation scale) frames apart,
+ * plus bias, times head_scale. */
 K_INLINE void K_NAME(head_tile)(const float* head, float bias, float scale, const float* hs, int hs_stride, int at,
-                                float* out, int f, int NV)
+                                int hd, float* out, int f, int NV)
 {
     VF y[16];
 #define SEED(v) y[v] = V_SPLAT(bias)
@@ -190,7 +191,7 @@ K_INLINE void K_NAME(head_tile)(const float* head, float bias, float scale, cons
 #undef SEED
     for (int k = 0; k < A2_SIMD_HEAD_KERNEL; k++) {
         for (int j = 0; j < A2C; j++) {
-            const float* past = hs + (size_t)j * (size_t)hs_stride + at - (A2_SIMD_HEAD_KERNEL - 1 - k) + f;
+            const float* past = hs + (size_t)j * (size_t)hs_stride + at - (A2_SIMD_HEAD_KERNEL - 1 - k) * hd + f;
             const VF w = V_SPLAT(head[k * A2C + j]);
 #define STEP(v) y[v] = V_MADD(y[v], V_LOAD(past + (v) * VL), w)
             A2_EACH(NV, STEP);
@@ -228,8 +229,8 @@ K_TARGET inline void K_NAME(run)(inst_t* inst, const float* in, float* out, int 
     s->write_pos[0] = a2_simd_advance(s->write_pos[0], n, a2_simd_period_of(inst->lookback[0], A2_SIMD_MAX));
 
     float* hs = inst->head_ring;
-    const int hs_stride = head_columns;
-    const int hs_period = a2_simd_period_of(A2_SIMD_HEAD_KERNEL - 1, A2_SIMD_MAX);
+    const int hs_stride = inst->head_columns;
+    const int hs_period = a2_simd_period_of(inst->head_lookback, A2_SIMD_MAX);
     const int hs_at = a2_simd_block_at(hs_period, s->head_write_pos);
     hs += hs_at;
 
@@ -283,10 +284,10 @@ K_TARGET inline void K_NAME(run)(inst_t* inst, const float* in, float* out, int 
 
     int f = 0;
     for (; f + NV_HEAD * VL <= n; f += NV_HEAD * VL)
-        K_NAME(head_tile)(w->head, w->head_bias, w->head_scale, inst->head_ring, hs_stride, hs_at, inst->output, f,
+        K_NAME(head_tile)(w->head, w->head_bias, w->head_scale, inst->head_ring, hs_stride, hs_at, scale, inst->output, f,
                           NV_HEAD);
     for (; f < n; f += VL)
-        K_NAME(head_tile)(w->head, w->head_bias, w->head_scale, inst->head_ring, hs_stride, hs_at, inst->output, f, 1);
+        K_NAME(head_tile)(w->head, w->head_bias, w->head_scale, inst->head_ring, hs_stride, hs_at, scale, inst->output, f, 1);
     memcpy(out, inst->output, (size_t)n * sizeof(float));
 }
 

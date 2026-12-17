@@ -9,7 +9,7 @@
  *
  * Packaging rules (so a host needs only to include this file, with no arch flags and no .c file):
  *   - Everything is `inline` in a versioned inline namespace whose name carries the build configuration
- *     (namforge::nam_engine_v1_<level>_<arch>_<hooks>::a2::c4 / c8): any number of translation units, nodes or
+ *     (namforge::nam_engine_v2_<level>_<arch>_<hooks>::a2::c4 / c8): any number of translation units, nodes or
  *     includes in one binary link without clashes, and TUs built with different switches never merge. MSVC
  *     additionally rejects such a mix at link time (detect_mismatch, LNK2038).
  *   - x86-64: the SSE2, AVX and AVX2+FMA kernels are always compiled (gcc/clang: per-function
@@ -66,7 +66,7 @@
 #define NAMFORGE_CFG_HOOKS nohooks
 #define NAMFORGE_CFG_HOOKS_STR "nohooks"
 #endif
-#define NAMFORGE_ENGINE_NS_CAT2(l, a, h) nam_engine_v1_##l##_##a##_##h
+#define NAMFORGE_ENGINE_NS_CAT2(l, a, h) nam_engine_v2_##l##_##a##_##h
 #define NAMFORGE_ENGINE_NS_CAT(l, a, h) NAMFORGE_ENGINE_NS_CAT2(l, a, h)
 #define NAMFORGE_ENGINE_NS NAMFORGE_ENGINE_NS_CAT(NAMFORGE_CFG_LEVEL, NAMFORGE_CFG_ARCH, NAMFORGE_CFG_HOOKS)
 #if defined(_MSC_VER)

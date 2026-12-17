@@ -17,7 +17,7 @@
 #define A2_SIMD_HEAD_KERNEL 16
 #define A2_SIMD_CONV_TAPS 156     /* kernel sizes, summed over the layers */
 #define A2_SIMD_MIN_SCALE 1
-#define A2_SIMD_MAX_SCALE 16      /* every layer dilation is multiplied by the scale; the head is not */
+#define A2_SIMD_MAX_SCALE 16      /* every layer dilation and the head's tap spacing are multiplied by the scale */
 /* The largest num_frames process accepts. */
 #define A2_SIMD_MAX 64
 /* The kernels work in whole vectors of up to 8 frames, so a block may be
@@ -25,11 +25,6 @@
  * room after the largest block. */
 #define A2_SIMD_PAD 8
 #define A2_SIMD_MAX_PARAMS 7
-
-enum {
-    /* mirrored ring, period P = lookback + MAX + PAD, columns = 2 * P + MAX + PAD (see a2_simd_engine.h) */
-    head_columns = 2 * ((A2_SIMD_HEAD_KERNEL - 1) + A2_SIMD_MAX + A2_SIMD_PAD) + A2_SIMD_MAX + A2_SIMD_PAD
-};
 
 /* A capture, laid out for the kernels. Read-only while processing. Parametric: apply_params writes
  * conv_bias and rechannel_bias, so instances must NOT share a weights struct; one per instance. */
@@ -88,6 +83,8 @@ struct inst_t
     size_t ring_offset[A2_SIMD_LAYERS]; /* floats from `rings` to layer l's first plane */
     float* rings;
     float* head_ring;
+    int head_lookback;                 /* (HEAD_KERNEL - 1) * scale: the head's taps are scale apart */
+    int head_columns;                  /* frames per channel plane in the head's history */
     void (*run)(inst_t* inst, const float* in, float* out, int num_frames);
 };
 

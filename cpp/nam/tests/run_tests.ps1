@@ -10,7 +10,7 @@ param(
   [switch]$NoTiming
 )
 New-Item -ItemType Directory -Force $LogDir | Out-Null
-$modes = @('info', 'front', 'parity', 'policy', 'group', 'nan', 'clamp', 'xfade', 'alloc', 'stress', 'guard')
+$modes = @('info', 'front', 'parity', 'scale', 'policy', 'group', 'nan', 'clamp', 'xfade', 'alloc', 'stress', 'guard')
 $jobs = @()
 foreach ($exe in $Exes) {
   $path = Join-Path $BuildDir "$Config/$exe.exe"
